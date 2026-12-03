@@ -190,3 +190,25 @@ test('GET /clients/{id} stats include rappen totals and overdue count', function
             ->has('client.locale')
         );
 });
+
+test('Clients/Show lists the client\'s latest documents', function () {
+    $client = Client::factory()->create();
+    $project = \App\Models\Project::factory()->create(['client_id' => $client->id, 'name' => 'Relaunch']);
+    $old = \App\Models\Document::factory()->create(['client_id' => $client->id, 'title' => 'Alt', 'updated_at' => now()->subDay()]);
+    $new = \App\Models\Document::factory()->create(['client_id' => $client->id, 'project_id' => $project->id, 'title' => 'Neu', 'dated_on' => '2026-12-03']);
+    \App\Models\Document::factory()->create(); // another client's
+
+    $this->get("/clients/{$client->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('documents_count', 2)
+            ->has('documents', 2)
+            ->where('documents.0.id', $new->id)
+            ->where('documents.0.title', 'Neu')
+            ->where('documents.0.project', 'Relaunch')
+            ->where('documents.0.dated_on', '2026-12-03')
+            ->where('documents.0.url', "/documents/{$new->id}")
+            ->where('documents.1.id', $old->id)
+            ->where('documents.1.project', null)
+        );
+});

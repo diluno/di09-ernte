@@ -22,6 +22,8 @@ class ClientDetail
             'projects' => self::projects($client),
             'recent_entries' => self::recentEntries($projectIds),
             'invoices' => self::invoices($client),
+            'documents' => DocumentRows::latest($client->documents()),
+            'documents_count' => $client->documents()->count(),
         ];
     }
 

@@ -463,3 +463,19 @@ test('GET /projects/create?client= preselects an active client only', function (
     $this->actingAs($user)->get("/projects/create?client={$archived->id}")
         ->assertInertia(fn (Assert $page) => $page->where('client_id', null));
 });
+
+test('Projects/Show lists only the project\'s documents', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    $doc = \App\Models\Document::factory()->create(['client_id' => $project->client_id, 'project_id' => $project->id, 'title' => 'Konzept']);
+    \App\Models\Document::factory()->create(['client_id' => $project->client_id]); // client-level, no project
+
+    $this->actingAs($user)->get("/projects/{$project->code}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('counts.documents', 1)
+            ->has('documents', 1)
+            ->where('documents.0.id', $doc->id)
+            ->where('documents.0.url', "/documents/{$doc->id}")
+        );
+});

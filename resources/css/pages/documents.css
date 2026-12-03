@@ -51,3 +51,7 @@
   .document-preview-wrap { position: static; height: 80vh; border-top: 1px solid var(--rule); }
   .document-md { min-height: 50vh; }
 }
+
+/* ── Client / project page block ── */
+.documents-section .section-title { display: flex; align-items: baseline; }
+.documents-section__links { margin-left: auto; display: inline-flex; gap: 14px; font-size: var(--fs-sm); font-weight: 400; }

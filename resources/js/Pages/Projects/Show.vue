@@ -6,6 +6,7 @@ import Heatmap from '@/Components/Heatmap.vue';
 import EntryRow from '@/Components/EntryRow.vue';
 import TaskRow from '@/Components/TaskRow.vue';
 import ProjectNotes from '@/Components/ProjectNotes.vue';
+import DocumentsSection from '@/Components/DocumentsSection.vue';
 import Icon from '@/Components/Icon.vue';
 import ActionMenu from '@/Components/ActionMenu.vue';
 import { pushRecent } from '@/composables/useRecent.js';
@@ -25,6 +26,7 @@ const props = defineProps({
   recent_entries: { type: Array, required: true },
   notes:   { type: Array,  required: true },
   invoices: { type: Array, required: true },
+  documents: { type: Array, required: true },
   heatmap: { type: Array, required: true },
   counts:  { type: Object, required: true },
 });
@@ -225,6 +227,9 @@ const statusMeta = computed(() => {
         </div>
         <div v-else class="section-empty">No invoices yet.</div>
       </section>
+
+      <DocumentsSection :documents="documents" :total="counts.documents"
+                        :new-href="`/documents/new?project=${project.code}`" />
 
       <section class="detail-section">
         <h2 class="section-title">Recent entries <span v-if="counts.entries" class="count">{{ counts.entries }}</span></h2>

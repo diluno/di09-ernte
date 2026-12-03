@@ -62,11 +62,13 @@ class ProjectDetail
             'recent_entries' => self::recentEntries($project, limit: 8),
             'notes' => self::notes($project),
             'invoices' => self::invoices($project, limit: 8),
+            'documents' => DocumentRows::latest($project->documents()),
             'heatmap' => self::heatmap($project),
             'counts' => [
                 'entries' => TimeEntry::where('project_id', $project->id)->count(),
                 'tasks' => Task::where('project_id', $project->id)->count(),
                 'notes' => ProjectNote::where('project_id', $project->id)->count(),
+                'documents' => $project->documents()->count(),
             ],
         ];
     }

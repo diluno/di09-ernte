@@ -13,6 +13,7 @@ import { usePendingAction } from '@/composables/usePendingAction.js';
 import { rowClick } from '@/composables/useRowLink.js';
 import { glyphClass } from '@/formatters/glyph.js';
 import GenerativeMark from '@/Components/GenerativeMark.vue';
+import DocumentsSection from '@/Components/DocumentsSection.vue';
 
 defineOptions({ layout: AppLayout });
 
@@ -22,6 +23,8 @@ const props = defineProps({
   projects: { type: Array, required: true },
   recent_entries: { type: Array, required: true },
   invoices: { type: Array, required: true },
+  documents: { type: Array, required: true },
+  documents_count: { type: Number, required: true },
 });
 
 const address = computed(() => [
@@ -196,6 +199,9 @@ function projectStatus(p) {
         </div>
         <div v-else class="section-empty">No invoices yet.</div>
       </section>
+
+      <DocumentsSection :documents="documents" :total="documents_count" show-project
+                        :new-href="`/documents/new?client=${client.id}`" :all-href="`/documents?client=${client.id}`" />
 
       <section class="detail-section">
         <h2 class="section-title">Recent entries</h2>
