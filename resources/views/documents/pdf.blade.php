@@ -60,66 +60,7 @@
   <title>{{ $label }} {{ $doc->number }}</title>
   @include('partials.pdf-fonts')
   <style>
-    :root {
-      --ink: #141210; --ink-2: #5a554b; --ink-3: #7a7367;
-      --border: #e3dccd; --border-strong: #c9c2b3; --red: #c8341f;
-      --sans: 'Beausite', 'Helvetica Neue', Arial, sans-serif;
-      --mono: 'Iosevka Aile', ui-monospace, Menlo, monospace;
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      font-family: var(--sans);
-      color: var(--ink);
-      font-size: 10.5pt;
-      line-height: 1.45;
-      width: 210mm;
-      -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }
-    @page { size: A4; margin: 0; }
-    /* The inline script below lays the document out into explicit A4 pages so
-       the running page line never collides with content and the payment slip
-       sits flush at the bottom edge of the last page. */
-    .sheet { display: flex; flex-direction: column; }
-    .body { padding: 0 20mm 6mm; }
-    .page { position: relative; height: 297mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; page-break-after: always; }
-    .page:last-child { break-after: auto; page-break-after: auto; }
-    .page > .content { padding: 0 20mm; }
-    .page + .page > .content { padding-top: 12mm; }
-    .page > .qr { margin-top: auto; }
-    .page-foot { position: absolute; left: 20mm; right: 20mm; bottom: 8mm; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 7.5pt; color: var(--ink-3); letter-spacing: .04em; }
-    @media screen {
-      /* In-app preview: fit the 210mm sheet into the ~640px frame. */
-      html { overflow-x: hidden; }
-      body { zoom: 0.78; background: #ffffff; }
-      .page + .page { border-top: 1px dashed #c9c2b3; }
-    }
-
-    /* ── Header: logo is the one expressive element; everything else is set small. ── */
-    .logo { padding: 12mm 0 0; height: 27mm; }
-    .logo svg { display: block; height: 15mm; width: 100%; }
-    .sender { font-family: var(--mono); font-size: 7.5pt; color: var(--ink-3); letter-spacing: .02em; height: 6mm; border-bottom: 1px solid var(--ink); }
-
-    /* ── Window zone: 45mm from the page top, recipient left / meta right. ── */
-    .window { display: grid; grid-template-columns: 90mm 1fr; gap: 10mm; padding: 8mm 0 4mm; min-height: 36mm; }
-    .address { font-size: 10.5pt; line-height: 1.45; }
-    .address .name { font-weight: 600; }
-    .meta { font-family: var(--mono); font-size: 8.5pt; line-height: 1.7; color: var(--ink-3); display: grid; grid-template-columns: max-content 1fr; gap: 0 5mm; align-content: start; }
-    .meta b { color: var(--ink); font-weight: 600; }
-    .meta .kind { grid-column: 1 / -1; font-family: var(--sans); font-size: 8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 1.5mm; }
-    .meta .is-red { color: var(--red); }
-
-    /* ── Title ── */
-    .doc h1 { font-size: 20pt; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 1px solid var(--ink); }
-
-    /* ── Lines ── */
-    .doc table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    .doc thead th { text-align: left; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; padding: 0 0 2.5mm; border-bottom: 1px solid var(--border); }
-    .doc thead th.num, .doc tbody td.num { text-align: right; }
-    .doc tbody td { padding: 2.5mm 0; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .doc tbody td.num { font-family: var(--mono); font-size: 9pt; color: var(--ink-3); white-space: nowrap; }
-    .doc tbody td.amount { font-family: var(--mono); font-size: 10pt; color: var(--ink); }
-    .doc tbody td.num, .doc tbody td.amount { padding-left: 4mm; }
+    @include('partials.sheet-styles')
     .line-desc p { margin: 0; }
     .line-desc p + p { margin-top: 1.5mm; }
     .line-desc ul, .line-desc ol { margin: 1mm 0 0; padding-left: 5mm; }
@@ -134,31 +75,7 @@
     .totals .grand-l, .totals .grand { border-top: 1px solid var(--ink); padding-top: 2mm; margin-top: 1mm; color: var(--ink); font-weight: 600; }
     .totals .grand { font-size: 12pt; }
 
-    /* ── Notes / foot ── */
-    /* Notes are markdown. ## is a chapter (starts a new page, see the pagination
-       script), ### a section, #### a subsection; headings stay with what follows. */
-    .notes { margin-top: 8mm; font-size: 10pt; line-height: 1.5; }
-    .notes p { margin: 0 0 2.5mm; }
-    .notes strong { font-weight: 600; }
-    .notes a, .line-desc a, .item-desc a, table td a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: .6mm; }
-    .notes ul, .notes ol { margin: 0 0 3mm; padding-left: 0; }
-    .notes ol { padding-left: 5mm; }
-    .notes ul { list-style: none; }
-    .notes ul li { position: relative; padding-left: 4.5mm; }
-    .notes ul li::before { content: '–'; position: absolute; left: 0; color: var(--ink-3); }
-    .notes li { margin-bottom: .8mm; }
-    .notes hr { border: none; border-top: 1px solid var(--border); margin: 6mm 0; }
-    .notes h1, .notes h2 { font-size: 15pt; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 1px solid var(--ink); }
-    .notes h3 { font-size: 10.5pt; font-weight: 600; margin: 8mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid var(--border); }
-    .notes h4, .notes h5, .notes h6 { font-size: 10pt; font-weight: 600; margin: 5mm 0 1.5mm; }
-    .notes h2 + h3 { margin-top: 0; }
-    .notes h3 + h4 { margin-top: 0; }
-    .notes table { margin: 1mm 0 4mm; font-size: 9.5pt; }
-    .notes thead th { padding: 0 0 2mm; }
-    .notes tbody td { padding: 1.6mm 4mm 1.6mm 0; }
-    .notes tbody td:first-child { color: var(--ink-2); }
-    .notes th[align="right"], .notes td[align="right"] { text-align: right; padding-right: 0; font-family: var(--mono); font-size: 9pt; font-variant-numeric: tabular-nums; }
-    .notes th[align="right"] { font-family: var(--sans); font-size: 7.5pt; }
+    @include('partials.sheet-markdown-styles')
     .foot { margin-top: 5mm; padding-top: 3mm; border-top: 1px solid var(--border); font-size: 8.5pt; color: var(--ink-3); display: flex; justify-content: space-between; gap: 6mm; }
     .foot b { color: var(--ink); font-weight: 600; }
 
@@ -373,7 +290,7 @@
     @endif
 
     @if ($doc->notes)
-      <div class="notes" data-split>{!! \App\Support\Markdown::toHtml($doc->notes) !!}</div>
+      <div class="notes" data-split data-chapters>{!! \App\Support\Markdown::toHtml($doc->notes) !!}</div>
     @endif
 
     <div class="foot">
@@ -392,147 +309,6 @@
     <div class="qr">{!! $qrBillHtml !!}</div>
   @endif
 </div>
-<script>
-  // Paginate into explicit 297mm pages (see .page). Runs once fonts are in,
-  // before Chrome prints.
-  //
-  // The body is flattened into atoms in document order: the header block,
-  // each table row, each child of a [data-split] container, and every other
-  // block. Heights come from the gap to the next atom, so margins are counted.
-  // [data-glue] ties an atom to the next one (a section head to its first
-  // item, a section's last item to its subtotal). Rows sharing
-  // [data-section] form a section that moves to a fresh page as a whole when
-  // it fits there and little room is left; otherwise it splits and the next
-  // page repeats the column header and the section head marked "Fortsetzung".
-  document.fonts.ready.then(function () {
-    var sheet = document.querySelector('.sheet'), body = document.querySelector('.body'), qr = document.querySelector('.qr');
-    function rect(el) { return el.getBoundingClientRect(); }
-    var mm = rect(body).width / 210, PAGE = 297 * mm, BAND = 12 * mm, TOP = 12 * mm, AVAIL = PAGE - BAND;
-    var label = @json($label.' '.$doc->number), pageWord = @json(__('documents.page'));
-
-    var head = [body.querySelector('.logo'), body.querySelector('.sender'), body.querySelector('.window'), body.querySelector('h1')];
-    var atoms = [];
-    [].slice.call(body.children).forEach(function (el) {
-      if (head.indexOf(el) >= 0) { atoms.push({ el: el, kind: 'head', top: rect(el).top }); return; }
-      if (el.tagName === 'TABLE' && el.tBodies[0] && el.tBodies[0].rows.length) {
-        var tableTop = rect(el).top;
-        [].slice.call(el.tBodies[0].rows).forEach(function (r, i) {
-          atoms.push({ el: r, kind: 'row', parent: el, glue: r.hasAttribute('data-glue'), section: r.getAttribute('data-section'), top: rect(r).top, startTop: i === 0 ? tableTop : null });
-        });
-        el.theadH = rect(el.tBodies[0].rows[0]).top - tableTop;
-        if (el.hasAttribute('data-glue')) atoms[atoms.length - 1].glue = true;
-        return;
-      }
-      if (el.hasAttribute('data-split') && el.children.length) {
-        var boxTop = rect(el).top;
-        [].slice.call(el.children).forEach(function (c, i) {
-          // Headings, and a lead-in paragraph ending in ':', never end a page.
-          var lead = /^H[1-6]$/.test(c.tagName) || (c.tagName === 'P' && /:\s*$/.test(c.textContent));
-          atoms.push({ el: c, kind: 'child', parent: el, glue: lead || c.hasAttribute('data-glue'), chapter: el.classList.contains('notes') && /^H[12]$/.test(c.tagName), top: rect(c).top, startTop: i === 0 ? boxTop : null });
-        });
-        return;
-      }
-      atoms.push({ el: el, kind: 'block', glue: el.hasAttribute('data-glue'), top: rect(el).top });
-    });
-    var bodyBottom = rect(body).bottom;
-    atoms.forEach(function (a, i) {
-      var n = atoms[i + 1];
-      a.h = (n ? (n.startTop !== null && n.startTop !== undefined ? n.startTop : n.top) : bodyBottom) - a.top;
-    });
-
-    // Units: the whole header is one; glued atoms merge with their successor.
-    var units = [], u = null;
-    atoms.forEach(function (a) {
-      if (!u) u = { atoms: [], h: 0, section: null };
-      u.atoms.push(a); u.h += a.h;
-      if (u.section === null && a.section !== null && a.section !== undefined) u.section = a.section;
-      var nextIsHead = a.kind === 'head' && atoms[atoms.indexOf(a) + 1] && atoms[atoms.indexOf(a) + 1].kind === 'head';
-      if (!a.glue && !nextIsHead) { units.push(u); u = null; }
-    });
-    if (u) units.push(u);
-
-    var sections = {};
-    units.forEach(function (unit, i) {
-      if (unit.section === null) return;
-      var s = sections[unit.section] || (sections[unit.section] = { first: i, h: 0, head: null });
-      s.h += unit.h;
-      unit.atoms.forEach(function (a) { if (a.el.classList && a.el.classList.contains('sec-head')) s.head = a; });
-    });
-
-    var pages = [], cur = null, y = 0, pageStart = 0, openParent = null, openBox = null;
-    function newPage() {
-      cur = document.createElement('div'); cur.className = 'page';
-      cur.content = document.createElement('div'); cur.content.className = 'content doc';
-      cur.appendChild(cur.content); pages.push(cur);
-      y = pageStart = pages.length > 1 ? TOP : 0; openParent = null; openBox = null;
-    }
-    function firstContainerAtom(unit) {
-      for (var i = 0; i < unit.atoms.length; i++) if (unit.atoms[i].parent) return unit.atoms[i];
-      return null;
-    }
-    // Extra height the unit costs on the current page: a repeated column
-    // header when its table is not open here, plus a continuation head.
-    function extra(unit, index) {
-      var a = unit.atoms[0], cost = 0;
-      if (a.kind === 'row' && openParent !== a.parent) {
-        cost += a.parent.theadH;
-        var s = unit.section !== null ? sections[unit.section] : null;
-        if (s && s.first !== index && s.head) cost += s.head.h;
-      }
-      return cost;
-    }
-    // Start a shallow copy of a table / split container on the current page.
-    function open(parent, kind) {
-      if (openParent === parent) return;
-      openBox = parent.cloneNode(false);
-      if (kind === 'row') {
-        openBox.appendChild(parent.tHead.cloneNode(true));
-        openBox.appendChild(document.createElement('tbody'));
-      }
-      cur.content.appendChild(openBox); openParent = parent;
-    }
-    function place(a) {
-      if (!a.parent) { cur.content.appendChild(a.el); openParent = null; openBox = null; return; }
-      open(a.parent, a.kind);
-      (a.kind === 'row' ? openBox.tBodies[0] : openBox).appendChild(a.el);
-    }
-
-    newPage();
-    units.forEach(function (unit, index) {
-      var s = unit.section !== null ? sections[unit.section] : null;
-      if (s && s.first === index && y > pageStart) {
-        var fresh = AVAIL - TOP;
-        var roomLeft = AVAIL - y - extra(unit, index);
-        if (s.h > roomLeft && s.h + (unit.atoms[0].parent ? unit.atoms[0].parent.theadH || 0 : 0) <= fresh && roomLeft < fresh / 3) newPage();
-      }
-      if (y > pageStart && (unit.atoms[0].chapter || y + unit.h + extra(unit, index) > AVAIL)) newPage();
-
-      var a0 = unit.atoms[0];
-      if (a0.kind === 'row' && openParent !== a0.parent) {
-        y += a0.parent.theadH;
-        if (s && s.first !== index && s.head) {
-          open(a0.parent, 'row');
-          var cont = s.head.el.cloneNode(true); cont.classList.add('is-cont');
-          openBox.tBodies[0].appendChild(cont); y += s.head.h;
-        }
-      }
-      unit.atoms.forEach(function (a) { place(a); });
-      y += unit.h;
-    });
-
-    if (qr) {
-      if (y + qr.offsetHeight > PAGE) newPage();
-      cur.appendChild(qr); cur.slip = true;
-    }
-    pages.forEach(function (p, i) {
-      if (p.slip) return;
-      var f = document.createElement('div'); f.className = 'page-foot';
-      f.innerHTML = '<span>' + label + '</span><span>' + pageWord + ' ' + (i + 1) + ' / ' + pages.length + '</span>';
-      p.appendChild(f);
-    });
-    body.remove();
-    pages.forEach(function (p) { sheet.appendChild(p); });
-  });
-</script>
+@include('partials.sheet-paginate', ['footLabel' => $label.' '.$doc->number])
 </body>
 </html>
