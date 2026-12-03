@@ -25,6 +25,7 @@ import IconMoreHorizontal from '~icons/pixelarticons/more-horizontal';
 import IconWallet from '~icons/pixelarticons/wallet';
 import IconUpload from '~icons/pixelarticons/upload';
 import IconNote from '~icons/pixelarticons/note';
+import IconFile from '~icons/pixelarticons/file-text';
 import IconCreditCard from '~icons/pixelarticons/credit-card';
 import IconMenu from '~icons/pixelarticons/menu';
 
@@ -52,6 +53,7 @@ const MAP = {
   wallet: IconWallet,
   upload: IconUpload,
   note: IconNote,
+  file: IconFile,
   'credit-card': IconCreditCard,
   menu: IconMenu,
 };
