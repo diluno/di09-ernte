@@ -30,6 +30,11 @@ class Client extends Model
         return $this->hasMany(Invoice::class);
     }
 
+    public function documents()
+    {
+        return $this->hasMany(Document::class)->latest('updated_at')->orderByDesc('id');
+    }
+
     public function contacts()
     {
         return $this->hasMany(Contact::class)->orderBy('sort_order')->orderBy('id');

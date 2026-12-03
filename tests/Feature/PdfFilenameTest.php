@@ -39,3 +39,17 @@ test('an empty business name yields no prefix', function () {
 
     expect($invoice->pdfFilename())->toBe('Rechnung-2026-002.pdf');
 });
+
+test('document pdf filename is the business prefix plus the slugged title', function () {
+    pdfProfile('Diluno GmbH');
+    $doc = \App\Models\Document::factory()->create(['title' => 'Konzept: Relaunch 2027']);
+
+    expect($doc->pdfFilename())->toBe('Diluno-GmbH-Konzept-Relaunch-2027.pdf');
+});
+
+test('document pdf filename keeps umlauts readable', function () {
+    pdfProfile('Diluno GmbH');
+    $doc = \App\Models\Document::factory()->create(['title' => 'Übersicht für Müller']);
+
+    expect($doc->pdfFilename())->toBe('Diluno-GmbH-Uebersicht-fuer-Mueller.pdf');
+});
