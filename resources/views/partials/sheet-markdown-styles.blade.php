@@ -24,3 +24,4 @@
     .notes tbody td:first-child { color: var(--ink-2); }
     .notes th[align="right"], .notes td[align="right"] { text-align: right; padding-right: 0; font-family: var(--mono); font-size: 9pt; font-variant-numeric: tabular-nums; }
     .notes th[align="right"] { font-family: var(--sans); font-size: 7.5pt; }
+    .notes th[align="right"]:not(:last-child), .notes td[align="right"]:not(:last-child) { padding-right: 4mm; }

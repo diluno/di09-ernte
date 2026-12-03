@@ -16,8 +16,22 @@
   document.fonts.ready.then(function () {
     var sheet = document.querySelector('.sheet'), body = document.querySelector('.body'), qr = document.querySelector('.qr');
     function rect(el) { return el.getBoundingClientRect(); }
-    var mm = rect(body).width / 210, PAGE = 297 * mm, BAND = 12 * mm, TOP = 12 * mm, AVAIL = PAGE - BAND;
+    // BAND: the page foot sits 8mm from the bottom; content stops 15mm up, ~3mm clear of it.
+    var mm = rect(body).width / 210, PAGE = 297 * mm, BAND = 15 * mm, TOP = 12 * mm, AVAIL = PAGE - BAND;
     var label = @json($footLabel), pageWord = @json(__('documents.page'));
+
+    // Lock every table's column widths to the ones chosen for the whole table.
+    // A page's copy holds only some of the rows; with automatic layout its
+    // columns would be re-sized to those rows, the text would wrap differently
+    // and rows would no longer match the heights measured below (too tall:
+    // the page runs into the foot; too short: half-empty pages).
+    [].slice.call(body.querySelectorAll('table')).forEach(function (t) {
+      var cells = t.tHead && t.tHead.rows[0] ? [].slice.call(t.tHead.rows[0].cells) : [];
+      if (!cells.length) return;
+      var widths = cells.map(function (c) { return rect(c).width; });
+      cells.forEach(function (c, i) { c.style.width = widths[i] + 'px'; });
+      t.style.tableLayout = 'fixed';
+    });
 
     var head = [body.querySelector('.logo'), body.querySelector('.sender'), body.querySelector('.window'), body.querySelector('h1')];
     var atoms = [];
