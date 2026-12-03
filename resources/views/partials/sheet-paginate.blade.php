@@ -178,7 +178,10 @@
     pages.forEach(function (p, i) {
       if (p.slip || p.cover) return;
       var f = document.createElement('div'); f.className = 'page-foot';
-      f.innerHTML = '<span>' + label + '</span><span>' + pageWord + ' ' + (i + 1) + ' / ' + pages.length + '</span>';
+      // textContent, not innerHTML: the label can be a user-written title.
+      var l = document.createElement('span'); l.textContent = label;
+      var n = document.createElement('span'); n.textContent = pageWord + ' ' + (i + 1) + ' / ' + pages.length;
+      f.appendChild(l); f.appendChild(n);
       p.appendChild(f);
     });
     body.remove();

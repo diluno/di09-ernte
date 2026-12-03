@@ -1,10 +1,13 @@
 <?php
 
-// Client-facing invoice/estimate sheet (resources/views/documents/pdf.blade.php),
+// Client-facing sheets (resources/views/documents/pdf.blade.php for invoices and
+// estimates, documents/document.blade.php for free-form documents),
 // PDF filenames and the QR bill.
 return [
     'invoice' => 'Rechnung',
     'estimate' => 'Offerte',
+    'document' => 'Dokument',
+    'client' => 'Kunde',
     'number' => 'Nr.',
     'date' => 'Datum',
     'due' => 'Fällig',
