@@ -11,7 +11,7 @@
   // it fits there and little room is left; otherwise it splits and the next
   // page repeats the column header and the section head marked "Fortsetzung".
   // Tables inside a [data-split] container split the same way (header
-  // repeated). A [data-pagebreak] child forces a new page; a [data-cover]
+  // repeated), lists item by item. A [data-pagebreak] child forces a new page; a [data-cover]
   // block fills page 1 on its own and gets no page foot.
   document.fonts.ready.then(function () {
     var sheet = document.querySelector('.sheet'), body = document.querySelector('.body'), qr = document.querySelector('.qr');
@@ -61,8 +61,18 @@
             c.theadH = rect(c.tBodies[0].rows[0]).top - innerTop;
             return;
           }
-          // Headings, and a lead-in paragraph ending in ':', never end a page.
-          var lead = /^H[1-6]$/.test(c.tagName) || (c.tagName === 'P' && /:\s*$/.test(c.textContent));
+          // A list splits item by item (a list copy per page, numbering continued).
+          if ((c.tagName === 'UL' || c.tagName === 'OL') && c.children.length > 1) {
+            var listTop = rect(c).top;
+            [].slice.call(c.children).forEach(function (li, j) {
+              atoms.push({ el: li, kind: 'item', parent: c, container: el, index: j, glue: false, top: rect(li).top, startTop: j === 0 ? (i === 0 ? boxTop : listTop) : null });
+            });
+            return;
+          }
+          // Headings, a lead-in paragraph ending in ':' and a short bold label
+          // ("**Operations**", "**Targets** (to be confirmed)") never end a page.
+          var boldLabel = c.tagName === 'P' && c.firstChild && c.firstChild.nodeName === 'STRONG' && c.textContent.trim().length <= 80;
+          var lead = /^H[1-6]$/.test(c.tagName) || boldLabel || (c.tagName === 'P' && /:\s*$/.test(c.textContent));
           atoms.push({ el: c, kind: 'child', parent: el, glue: lead || c.hasAttribute('data-glue'), chapter: el.hasAttribute('data-chapters') && /^H[12]$/.test(c.tagName), top: rect(c).top, startTop: i === 0 ? boxTop : null });
         });
         return;
@@ -140,10 +150,12 @@
       return openContainerBox;
     }
     // Start a shallow copy of a table / split container on the current page.
-    function open(parent, kind, container) {
+    function open(parent, kind, container, atom) {
       if (openParent === parent) return;
       if (kind === 'child') { openBox = containerBox(parent); openParent = parent; return; }
       openBox = parent.cloneNode(false);
+      // A numbered list continued on a new page keeps counting.
+      if (kind === 'item' && parent.tagName === 'OL') openBox.start = (parent.start || 1) + atom.index;
       if (kind === 'row') {
         openBox.appendChild(parent.tHead.cloneNode(true));
         openBox.appendChild(document.createElement('tbody'));
@@ -154,7 +166,7 @@
     }
     function place(a) {
       if (!a.parent) { cur.content.appendChild(a.el); openParent = null; openBox = null; openContainer = null; openContainerBox = null; return; }
-      open(a.parent, a.kind, a.container);
+      open(a.parent, a.kind, a.container, a);
       (a.kind === 'row' ? openBox.tBodies[0] : openBox).appendChild(a.el);
     }
 
