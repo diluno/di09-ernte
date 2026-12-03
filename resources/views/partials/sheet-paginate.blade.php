@@ -25,13 +25,49 @@
     // columns would be re-sized to those rows, the text would wrap differently
     // and rows would no longer match the heights measured below (too tall:
     // the page runs into the foot; too short: half-empty pages).
+    // Markdown tables (inside a [data-split] container) are balanced first; see balanced().
     [].slice.call(body.querySelectorAll('table')).forEach(function (t) {
       var cells = t.tHead && t.tHead.rows[0] ? [].slice.call(t.tHead.rows[0].cells) : [];
       if (!cells.length) return;
-      var widths = cells.map(function (c) { return rect(c).width; });
+      var widths = (t.closest('[data-split]') && balanced(t, cells)) || cells.map(function (c) { return rect(c).width; });
       cells.forEach(function (c, i) { c.style.width = widths[i] + 'px'; });
       t.style.tableLayout = 'fixed';
     });
+
+    // Column widths for a markdown table. Automatic layout gives nearly all the
+    // room to the column with the longest text and squeezes the others into
+    // narrow stacks. Instead: a column whose content fits on one line within an
+    // equal share keeps that width; the remaining columns split what is left
+    // equally (never below their longest word). Returns null when every column
+    // fits on one line anyway, so automatic layout stays.
+    function balanced(t, cells) {
+      var W = rect(t).width, saved = t.getAttribute('style') || '';
+      var measure = function (width) {
+        t.style.tableLayout = 'auto'; t.style.width = width;
+        var w = cells.map(function (c) { return rect(c).width; });
+        t.setAttribute('style', saved);
+        return w;
+      };
+      var all = [].slice.call(t.querySelectorAll('th, td'));
+      all.forEach(function (c) { c.style.whiteSpace = 'nowrap'; });
+      var natural = measure('max-content');
+      all.forEach(function (c) { c.style.whiteSpace = ''; });
+      var least = measure('min-content');
+      if (natural.reduce(function (a, b) { return a + b; }, 0) <= W) return null;
+
+      var widths = cells.map(function () { return null; }), left = W, open = cells.length, changed = true;
+      while (changed && open) {
+        changed = false;
+        var share = left / open;
+        for (var i = 0; i < cells.length; i++) {
+          if (widths[i] !== null) continue;
+          var w = natural[i] <= share ? natural[i] : (least[i] > share ? least[i] : null);
+          if (w !== null) { widths[i] = w; left -= w; open--; changed = true; }
+        }
+      }
+      var rest = open ? left / open : 0;
+      return widths.map(function (w) { return w === null ? rest : w; });
+    }
 
     var head = [body.querySelector('.logo'), body.querySelector('.sender'), body.querySelector('.window'), body.querySelector('h1')];
     var atoms = [];

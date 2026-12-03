@@ -32,6 +32,13 @@
 
     /* ── Document body ── */
     .notes { margin-top: 2mm; }
+    /* Chapters and sections follow running text here (in estimate notes a
+       chapter starts a page), so they get clear room above and sit closer to
+       what they introduce. Not at the top of the body or of a page. */
+    .notes > h1, .notes > h2 { margin: 11mm 0 4mm; }
+    .notes > h3 { margin: 8mm 0 3mm; }
+    .notes > :first-child { margin-top: 0; }
+    .notes > h1 + h2, .notes > h2 + h3, .notes > h3 + h4 { margin-top: 0; }
     .notes blockquote { margin: 0 0 3mm; padding-left: 4mm; border-left: 2px solid var(--border-strong); color: var(--ink-2); }
     .notes blockquote p:last-child { margin-bottom: 0; }
     .notes code { font-family: var(--mono); font-size: 9pt; }
