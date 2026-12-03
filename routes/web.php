@@ -4,6 +4,7 @@ use App\Http\Controllers\BankController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DropboxController;
 use App\Http\Controllers\EntryController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProfileController;
@@ -88,6 +89,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/estimates/{estimate}/decline', [EstimateController::class, 'decline'])->name('estimates.decline');
     Route::post('/estimates/{estimate}/convert', [EstimateController::class, 'convert'])->name('estimates.convert');
     Route::delete('/estimates/{estimate}', [EstimateController::class, 'destroy'])->name('estimates.destroy');
+
+    // Documents: free-form markdown documents for a client, downloaded as PDF.
+    Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/new', [DocumentController::class, 'create'])->name('documents.create');
+    Route::post('/documents/preview', [DocumentController::class, 'previewDraft'])->name('documents.preview-draft');
+    Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])->whereNumber('document')->name('documents.show');
+    Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])->whereNumber('document')->name('documents.edit');
+    Route::get('/documents/{document}/preview', [DocumentController::class, 'preview'])->whereNumber('document')->name('documents.preview');
+    Route::get('/documents/{document}/pdf', [DocumentController::class, 'pdf'])->whereNumber('document')->name('documents.pdf');
+    Route::patch('/documents/{document}', [DocumentController::class, 'update'])->whereNumber('document')->name('documents.update');
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->whereNumber('document')->name('documents.destroy');
 
     Route::get('/recurring-invoices', [RecurringInvoiceController::class, 'index'])->name('recurring.index');
     Route::get('/recurring-invoices/new', [RecurringInvoiceController::class, 'create'])->name('recurring.create');
