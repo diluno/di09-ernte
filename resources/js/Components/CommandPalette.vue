@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
             :aria-label="title"
             autocomplete="off"
             spellcheck="false"
-            :placeholder="mode === 'project' ? 'project…' : 'project, client, invoice, note…'"
+            :placeholder="mode === 'project' ? 'project…' : 'project, client, invoice, document, note…'"
             @keydown="onInputKeydown"
           />
           <span class="kbd" aria-hidden="true">esc</span>

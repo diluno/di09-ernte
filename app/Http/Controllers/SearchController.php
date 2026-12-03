@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Document;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\ProjectNote;
@@ -16,7 +17,7 @@ class SearchController extends Controller
     {
         $query = trim($request->string('q')->toString());
         $type = $request->string('type')->toString();
-        $allowed = ['project', 'client', 'invoice'];
+        $allowed = ['project', 'client', 'invoice', 'document'];
         $type = in_array($type, $allowed, true) ? $type : null;
 
         $results = collect();
@@ -33,10 +34,16 @@ class SearchController extends Controller
             $results = $results->merge($this->invoices($query, $type ? 8 : 4));
         }
 
-        // Notes only join a typed, unfiltered search, and get room among the 8 rows.
-        $notes = (! $type && $query !== '') ? $this->notes($query, 2) : [];
+        if ($type === 'document') {
+            return response()->json($this->documents($query, 8));
+        }
 
-        return response()->json($results->take(8 - count($notes))->merge($notes)->values());
+        // Notes and documents only join a typed, unfiltered search, and get room among the 8 rows.
+        $notes = (! $type && $query !== '') ? $this->notes($query, 2) : [];
+        $documents = (! $type && $query !== '') ? $this->documents($query, 2) : [];
+        $reserved = count($notes) + count($documents);
+
+        return response()->json($results->take(8 - $reserved)->merge($documents)->merge($notes)->values());
     }
 
     private function projects(string $query, int $limit): array
@@ -105,6 +112,27 @@ class SearchController extends Controller
                 'label' => "#{$invoice->number}",
                 'sublabel' => "{$invoice->client->name} · {$invoice->status}",
                 'url' => "/invoices/{$invoice->number}",
+            ])
+            ->all();
+    }
+
+    private function documents(string $query, int $limit): array
+    {
+        return Document::query()
+            ->with(['client:id,name', 'project:id,name'])
+            ->when($query !== '', fn ($q) => $q->where(function ($w) use ($query) {
+                $w->where('title', 'like', "%{$query}%")
+                    ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$query}%"));
+            }))
+            ->latest('updated_at')->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Document $document) => [
+                'type' => 'document',
+                'id' => $document->id,
+                'label' => $document->title,
+                'sublabel' => implode(' · ', array_filter([$document->client->name, $document->project?->name])),
+                'url' => "/documents/{$document->id}",
             ])
             ->all();
     }

@@ -127,3 +127,51 @@ test('notes are left out of empty and type-filtered searches', function () {
     expect($empty->where('type', 'note'))->toBeEmpty();
     expect($typed->where('type', 'note'))->toBeEmpty();
 });
+
+test('search finds a document by its title and links to it', function () {
+    $client = Client::factory()->create(['name' => 'Atlas Robotics']);
+    $project = Project::factory()->create(['client_id' => $client->id, 'name' => 'Relaunch']);
+    $doc = \App\Models\Document::factory()->create(['client_id' => $client->id, 'project_id' => $project->id, 'title' => 'Konzept Kumquat']);
+
+    $hit = collect($this->actingAs($this->user)->getJson('/api/search?q=kumquat')->assertOk()->json())
+        ->firstWhere('type', 'document');
+
+    expect($hit['id'])->toBe($doc->id);
+    expect($hit['label'])->toBe('Konzept Kumquat');
+    expect($hit['sublabel'])->toBe('Atlas Robotics · Relaunch');
+    expect($hit['url'])->toBe("/documents/{$doc->id}");
+});
+
+test('search finds documents by client name', function () {
+    $client = Client::factory()->create(['name' => 'Kumquat AG']);
+    $doc = \App\Models\Document::factory()->create(['client_id' => $client->id, 'title' => 'Briefing']);
+
+    $results = collect($this->actingAs($this->user)->getJson('/api/search?q=kumquat')->json());
+
+    expect($results->where('type', 'document')->pluck('id')->all())->toBe([$doc->id]);
+});
+
+test('documents stay visible when other results would fill the list', function () {
+    $client = Client::factory()->create(['name' => 'Kumquat AG']);
+    Project::factory()->count(5)->create(['client_id' => $client->id]);
+    Invoice::factory()->count(5)->create(['client_id' => $client->id]);
+    ProjectNote::factory()->create(['body' => 'kumquat follow-up']);
+    \App\Models\Document::factory()->count(3)->create(['client_id' => $client->id]);
+
+    $results = collect($this->actingAs($this->user)->getJson('/api/search?q=kumquat')->json());
+
+    expect($results)->toHaveCount(8);
+    expect($results->where('type', 'document'))->toHaveCount(2);
+    expect($results->where('type', 'note'))->toHaveCount(1);
+});
+
+test('documents are left out of empty searches but can be searched on their own', function () {
+    \App\Models\Document::factory()->count(3)->create(['title' => 'Konzept']);
+
+    $empty = collect($this->actingAs($this->user)->getJson('/api/search')->json());
+    $typed = collect($this->actingAs($this->user)->getJson('/api/search?q=konzept&type=document')->json());
+
+    expect($empty->where('type', 'document'))->toBeEmpty();
+    expect($typed)->toHaveCount(3);
+    expect($typed->pluck('type')->unique()->all())->toBe(['document']);
+});
