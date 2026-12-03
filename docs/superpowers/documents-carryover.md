@@ -28,9 +28,9 @@ spec `specs/2026-12-03-documents-design.md`.
 ## Notes / deferred
 - Behaviour change: tables in estimate/invoice *notes* now also split across pages
   row by row (before, a notes table moved as one block).
-- Pre-existing bug, not fixed: on an estimate whose page 1 ends with a section
-  subtotal, the subtotal's ink rule (7mm bottom padding) can run through the page
-  foot. Same output before and after the template split.
+- Fixed after slice 2: estimates could run into the page foot when page 1 ended
+  near the bottom, because the detail table's column header (it starts after the
+  glued "Leistungen im Detail" caption) was left out of the page-height budget.
 - Browsershot settings are duplicated in three renderers (invoice, estimate,
   document); worth one shared factory.
 - No images, no duplicate/template action, no `/api` (iOS) exposure.

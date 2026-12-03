@@ -104,13 +104,15 @@
       }
       return cost + nestedHeads(unit);
     }
-    // Column headers of markdown tables that start after the unit's first atom
-    // (e.g. a heading glued to the first row); their height is in no atom.
+    // Column headers of tables that start after the unit's first atom (e.g. the
+    // estimate's "Leistungen im Detail" caption or a markdown heading glued to
+    // the first row). Their height is in no atom, so without this the page
+    // overruns into the page foot by the header's height.
     function nestedHeads(unit) {
       var cost = 0;
       for (var i = 1; i < unit.atoms.length; i++) {
         var a = unit.atoms[i];
-        if (a.kind === 'row' && a.container && a.parent !== unit.atoms[i - 1].parent && a.parent !== openParent) cost += a.parent.theadH;
+        if (a.kind === 'row' && a.parent !== unit.atoms[i - 1].parent && a.parent !== openParent) cost += a.parent.theadH;
       }
       return cost;
     }
