@@ -1,4 +1,4 @@
-# Documents — carryover to slice 2
+# Documents — carryover
 
 Slice 1 (core) is on branch `documents`: plan `plans/2026-12-03-documents-core.md`,
 spec `specs/2026-12-03-documents-design.md`.
@@ -17,12 +17,13 @@ spec `specs/2026-12-03-documents-design.md`.
 - Editor: live preview of unsaved form state (`POST /documents/preview`, two
   iframes swapped after pagination, scroll position kept), ⌘S save.
 
-## For slice 2
-- Client page + project page "Documents" blocks with "New document" links
-  (`/documents/new?client={id}` / `?project={code}` already preselect).
-- ⌘K search over document titles (`SearchController` + `CommandPalette.vue`).
-- MCP tools `list_documents`, `get_document`, `create_document`, `update_document`
-  (spec "MCP tools"); add server-instruction text: show text before creating.
+## Shipped in slice 2 (plan `plans/2026-12-03-documents-reach.md`)
+- "Documents" block on client and project pages (`DocumentsSection.vue`,
+  `DocumentRows`), latest 8 with "+ New" (preselects client/project).
+- ⌘K: documents match on title or client name; like notes they get up to 2 of
+  the 8 rows in typed searches, and `type=document` searches only documents.
+- MCP: `list_documents`, `get_document`, `create_document`, `update_document`
+  (no delete). Validation shared with the web form via `DocumentInputRules`.
 
 ## Notes / deferred
 - Behaviour change: tables in estimate/invoice *notes* now also split across pages
@@ -32,4 +33,4 @@ spec `specs/2026-12-03-documents-design.md`.
   foot. Same output before and after the template split.
 - Browsershot settings are duplicated in three renderers (invoice, estimate,
   document); worth one shared factory.
-- No images, no duplicate/template action, no ⌘K yet.
+- No images, no duplicate/template action, no `/api` (iOS) exposure.
