@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .recipient-row:last-child { border-bottom: 0; }
-.recipient-row input { accent-color: var(--brand-line); margin: 0; align-self: center; }
+.recipient-row input { margin: 0; align-self: center; }
 .recipient-name { color: var(--ink); }
 .recipient-email { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
 .recipient-row .mono-tag { align-self: center; }
@@ -78,7 +78,7 @@
 .line-editor tbody td.le-amount { color: var(--ink); font-weight: 600; line-height: 36px; white-space: nowrap; }
 .line-editor .le-actions .line-actions { height: 36px; justify-content: flex-end; }
 .line-editor .le-vat__label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; cursor: pointer; }
-.line-editor .le-vat__label input { accent-color: var(--brand-line); margin: 0; }
+.line-editor .le-vat__label input { margin: 0; }
 .line-editor .le-vat__text { display: none; }
 .line-editor tbody td.is-empty { padding: 16px 12px; }
 

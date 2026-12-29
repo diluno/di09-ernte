@@ -172,7 +172,7 @@ function eventDetail(e) {
 
     <aside class="invoice-side">
       <section>
-        <h3 class="section-title">Recipients</h3>
+        <h2 class="section-title">Recipients</h2>
         <div v-for="r in estimate.recipients" :key="r.email" class="side-row">
           {{ r.name || r.email }}<span v-if="r.name" class="sub">{{ r.email }}</span>
         </div>
@@ -180,7 +180,7 @@ function eventDetail(e) {
       </section>
 
       <section v-if="converted">
-        <h3 class="section-title">Invoice</h3>
+        <h2 class="section-title">Invoice</h2>
         <div class="side-row split">
           <span>Converted to #{{ converted.number }}</span>
           <Link :href="`/invoices/${converted.number}`" class="link-ink">View →</Link>
@@ -188,7 +188,7 @@ function eventDetail(e) {
       </section>
 
       <section v-if="estimate.sections.length">
-        <h3 class="section-title">Scope</h3>
+        <h2 class="section-title">Scope</h2>
         <div v-for="(s, i) in estimate.sections" :key="i" class="side-row split">
           <span class="cell-trunc">{{ [s.label, s.title].filter(Boolean).join(' · ') || '—' }}<span class="sub">{{ fmtHours(s.hours) }} · {{ plural(s.lines_count, 'line', 'lines') }}</span></span>
           <span class="mono estimates-side-amount">{{ fmtMoney(s.amount) }}</span>
@@ -196,7 +196,7 @@ function eventDetail(e) {
       </section>
 
       <section>
-        <h3 class="section-title">Activity</h3>
+        <h2 class="section-title">Activity</h2>
         <!-- Events are newest first; an expiry is newer than anything recorded. -->
         <div v-if="estimate.expired" class="side-row grid is-red">
           <span class="when">{{ fmtDateShort(estimate.valid_until) }}</span>

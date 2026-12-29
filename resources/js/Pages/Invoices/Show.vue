@@ -222,7 +222,7 @@ function eventDetail(e) {
 
     <aside class="invoice-side">
       <section>
-        <h3 class="section-title">Recipients</h3>
+        <h2 class="section-title">Recipients</h2>
         <div v-for="r in invoice.recipients" :key="r.email" class="side-row">
           {{ r.name || r.email }}<span v-if="r.name" class="sub">{{ r.email }}</span>
         </div>
@@ -230,7 +230,7 @@ function eventDetail(e) {
       </section>
 
       <section v-if="invoice.payments.length">
-        <h3 class="section-title">Payment</h3>
+        <h2 class="section-title">Payment</h2>
         <div v-for="p in invoice.payments" :key="p.bank_ref" class="side-row">
           Paid {{ fmtDate(p.booked_on) }} · {{ fmtMoney(p.amount) }} CHF
           <span class="sub">
@@ -241,7 +241,7 @@ function eventDetail(e) {
       </section>
 
       <section>
-        <h3 class="section-title">Activity</h3>
+        <h2 class="section-title">Activity</h2>
         <div v-for="(e, i) in events" :key="i" class="side-row grid" :class="{ 'is-red': e.kind === 'overdue_stamped' }">
           <span class="when">{{ fmtWhen(e.occurred_at) }}</span>
           <span>
@@ -257,7 +257,7 @@ function eventDetail(e) {
       </section>
 
       <section v-if="linked_entries.count > 0">
-        <h3 class="section-title">Linked time</h3>
+        <h2 class="section-title">Linked time</h2>
         <div class="side-row split">
           <span class="cell-trunc">{{ linked_entries.project?.name ?? invoice.project_name ?? 'Several projects' }}</span>
           <span class="mono" style="font-size: 12px">{{ fmtHours(linked_entries.hours) }}</span>

@@ -252,7 +252,7 @@ const statusMeta = computed(() => {
     <aside class="detail-side side-sections">
       <GenerativeMark :seed="`client-${project.client.id}`" :width="560" :step="5" class="client-mark" :class="glyphClass(project.client.id)" />
       <section>
-        <h3 class="section-title">Details</h3>
+        <h2 class="section-title">Details</h2>
         <div class="side-row split"><span class="k">Client</span><Link :href="`/clients/${project.client.id}`" class="link-ink cell-trunc">{{ project.client.name }}</Link></div>
         <div class="side-row split"><span class="k">Code</span><span class="mono">{{ project.code }}</span></div>
         <div class="side-row split"><span class="k">Billing</span><span>{{ rateText }}</span></div>
@@ -263,13 +263,13 @@ const statusMeta = computed(() => {
       </section>
 
       <section>
-        <h3 class="section-title">Description</h3>
+        <h2 class="section-title">Description</h2>
         <p v-if="project.description" class="side-row side-text">{{ project.description }}</p>
         <div v-else class="side-row is-muted">No description.</div>
       </section>
 
       <section>
-        <h3 class="section-title">Activity · 60 days</h3>
+        <h2 class="section-title">Activity · 60 days</h2>
         <div class="side-row is-flush">
           <Heatmap :cells="heatmap" />
         </div>

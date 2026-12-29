@@ -145,14 +145,14 @@ function closeManual() {
 
     <aside class="detail-side timer-side">
       <section>
-        <h3 class="section-title">{{ is_today ? 'Today summary' : 'Day summary' }}</h3>
+        <h2 class="section-title">{{ is_today ? 'Today summary' : 'Day summary' }}</h2>
         <div class="side-row split is-total"><span>Total</span><span>{{ fmtHM(totals.total_seconds) }}</span></div>
         <div class="side-row split"><span>Billable</span><span>{{ fmtHM(totals.billable_seconds) }}</span></div>
         <div class="side-row split"><span>Earnings</span><span>{{ fmtMoney(totals.earnings_amount, { currency: true }) }}</span></div>
       </section>
 
       <section v-if="by_project.length">
-        <h3 class="section-title">By project</h3>
+        <h2 class="section-title">By project</h2>
         <div v-for="p in by_project" :key="p.project_id" class="side-row">
           <div class="timer-proj">
             <span class="cell-trunc" :title="p.name">{{ p.name }}</span>
@@ -165,7 +165,7 @@ function closeManual() {
       </section>
 
       <section v-if="quick_start.length">
-        <h3 class="section-title">Quick start</h3>
+        <h2 class="section-title">Quick start</h2>
         <button
           v-for="p in quick_start" :key="p.id"
           type="button"
@@ -180,7 +180,7 @@ function closeManual() {
       </section>
 
       <section>
-        <h3 class="section-title">Shortcuts</h3>
+        <h2 class="section-title">Shortcuts</h2>
         <div class="side-row split"><span>Start / stop timer</span><span class="kbd">space</span></div>
         <div class="side-row split"><span>New entry</span><span class="kbd">n</span></div>
         <div class="side-row split"><span>Jump palette</span><span class="kbd">⌘K</span></div>

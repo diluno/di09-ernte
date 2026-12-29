@@ -3,9 +3,9 @@ import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import GenerativeMark from '@/Components/GenerativeMark.vue';
-import Sparkline from '@/Components/Sparkline.vue';
 import ActionMenu from '@/Components/ActionMenu.vue';
 import { fmtMoney } from '@/formatters/money.js';
+import { fmtDate } from '@/formatters/date.js';
 import { fmtHours } from '@/formatters/duration.js';
 import { glyphClass } from '@/formatters/glyph.js';
 import { rowClick } from '@/composables/useRowLink.js';
@@ -120,12 +120,11 @@ function itemsFor(c) {
         <thead>
           <tr>
             <th class="pad-l">Client</th>
-            <th style="width: 200px">Contact</th>
-            <th class="num" style="width: 110px">Rate</th>
+            <th style="width: 260px">Contact</th>
             <th class="num" style="width: 90px">Projects</th>
             <th class="num" style="width: 100px">Hours YTD</th>
             <th class="num" style="width: 120px">Outstanding</th>
-            <th style="width: 100px" title="Hours per day, last 14 days">14 days</th>
+            <th class="num is-sorted" style="width: 200px" title="Latest time entry, invoice or estimate">Last activity ↓</th>
             <th class="row-actions" style="width: 96px"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
@@ -135,24 +134,25 @@ function itemsFor(c) {
               <div class="proj-cell">
                 <span class="proj-glyph" :class="glyphClass(c.id)" aria-hidden="true">{{ c.short_code[0] }}</span>
                 <Link :href="url(c)" class="row-link cell-trunc strong-link" :title="c.name">{{ c.name }}</Link>
-                <span v-if="c.archived" class="code-dim">archived</span>
+                <span v-if="c.archived && filter !== 'archived'" class="code-dim">archived</span>
               </div>
             </td>
             <td class="trunc" :title="[c.default_contact?.name, c.default_contact?.email].filter(Boolean).join(' · ') || undefined">
               <template v-if="c.default_contact?.name || c.default_contact?.email">
                 <span class="ink">{{ c.default_contact.name || c.default_contact.email }}</span><template v-if="c.default_contact.name && c.default_contact.email"> · {{ c.default_contact.email }}</template>
               </template>
-              <template v-else>—</template>
             </td>
-            <td class="num">{{ c.default_rate ? `${fmtMoney(c.default_rate)}/h` : '—' }}</td>
-            <td class="num">{{ c.projects_count }}</td>
-            <td class="num">{{ fmtHours(c.hours_ytd) }}</td>
-            <td :class="c.outstanding > 0 ? 'money' : 'num'">{{ c.outstanding > 0 ? fmtMoney(c.outstanding) : '—' }}</td>
-            <td><Sparkline :data="c.sparkline" :w="110" :h="20" /></td>
+            <td class="num">{{ c.projects_count || '' }}</td>
+            <td class="num">{{ c.hours_ytd > 0 ? fmtHours(c.hours_ytd) : '' }}</td>
+            <td :class="c.outstanding > 0 ? 'money' : 'num'">{{ c.outstanding > 0 ? fmtMoney(c.outstanding) : '' }}</td>
+            <td class="num">
+              <template v-if="c.last_activity_on">{{ fmtDate(c.last_activity_on) }}</template>
+              <span v-else class="dim">added {{ fmtDate(c.added_on) }}</span>
+            </td>
             <td class="row-actions"><ActionMenu size="sm" :items="itemsFor(c)" :label="`Actions for ${c.name}`" /></td>
           </tr>
           <tr v-if="filtered.length === 0">
-            <td colspan="8" class="is-empty">No clients match this filter.</td>
+            <td colspan="7" class="is-empty">No clients match this filter.</td>
           </tr>
         </tbody>
       </table>

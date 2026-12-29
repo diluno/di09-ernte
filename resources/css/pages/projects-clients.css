@@ -7,8 +7,8 @@
 .table tbody td .ink { color: var(--ink); }
 /* Fixed-layout tables: the name column absorbs the slack, so keep it from collapsing
    between 900 and ~1280px (the wrapper scrolls instead). */
-.table-wrap > .table--projects { min-width: 900px; }
-.table-wrap > .table--clients { min-width: 1000px; }
+.table-wrap > .table--projects { min-width: 960px; }
+.table-wrap > .table--clients { min-width: 1040px; }
 /* Over budget: the same red left bar as an overdue document, without the tint. */
 .table tbody tr.is-over td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .table tbody tr.is-archived td { color: var(--ink-3); }
@@ -132,7 +132,7 @@
   color: var(--ink-3);
 }
 .contact-default { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
-.contact-default input { accent-color: var(--brand-line); margin: 0; }
+.contact-default input { margin: 0; }
 .contact-remove .ico { font-size: 12px; }
 .btn.ghost.contact-remove:hover { color: var(--red); background: var(--red-bg); }
 .contact-err { display: block; margin-top: 4px; }

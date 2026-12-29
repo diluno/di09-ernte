@@ -49,7 +49,7 @@ const menuItems = computed(() => [{ label: 'Delete…', action: destroy, danger:
 
     <aside class="invoice-side">
       <section>
-        <h3 class="section-title">Document</h3>
+        <h2 class="section-title">Document</h2>
         <div class="side-row grid"><span class="dim">Client</span><Link :href="`/clients/${document.client.id}`" class="link-ink">{{ document.client.name }}</Link></div>
         <div class="side-row grid">
           <span class="dim">Project</span>

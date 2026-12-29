@@ -103,7 +103,7 @@ const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'
       <p v-if="receipt.confidence === 'low' && !receipt.extraction_error" class="receipt-alert">Read with low confidence. Check the fields against the document.</p>
 
       <section>
-        <h3 class="section-title">Read from the document</h3>
+        <h2 class="section-title">Read from the document</h2>
         <div class="form-grid">
           <label class="field span-2">
             <span>Vendor</span>
@@ -144,7 +144,7 @@ const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'
       </section>
 
       <section>
-        <h3 class="section-title">Paid by</h3>
+        <h2 class="section-title">Paid by</h2>
         <template v-if="receipt.paid_by">
           <div class="side-row">
             {{ receipt.paid_by.kind }} · {{ receipt.paid_by.payee }}
@@ -167,7 +167,7 @@ const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'
       </section>
 
       <section>
-        <h3 class="section-title">In Dropbox</h3>
+        <h2 class="section-title">In Dropbox</h2>
         <div class="form-grid">
           <label class="field">
             <span>Year</span>
@@ -194,7 +194,7 @@ const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11'
       </section>
 
       <section>
-        <h3 class="section-title">Note</h3>
+        <h2 class="section-title">Note</h2>
         <textarea v-model="form.note" class="input" rows="2" aria-label="Note" placeholder="For yourself or the accountant"></textarea>
         <p class="receipt-facts">
           Arrived as {{ receipt.original_name }}<template v-if="receipt.is_photo">, a photo converted to PDF</template>.

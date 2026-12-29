@@ -213,7 +213,7 @@ function projectStatus(p) {
     <aside class="detail-side side-sections">
       <GenerativeMark :seed="`client-${client.id}`" :width="560" :step="5" class="client-mark" :class="glyphClass(client.id)" />
       <section>
-        <h3 class="section-title">Contacts</h3>
+        <h2 class="section-title">Contacts</h2>
         <div v-for="c in client.contacts" :key="c.id" class="side-row">
           <span class="side-row__line">
             <span class="cell-trunc">{{ c.name || c.email }}</span>
@@ -225,14 +225,14 @@ function projectStatus(p) {
       </section>
 
       <section>
-        <h3 class="section-title">Billing</h3>
+        <h2 class="section-title">Billing</h2>
         <div class="side-row split"><span class="k">Default rate</span><span>{{ client.default_rate ? `CHF ${fmtMoney(client.default_rate)}/h` : '—' }}</span></div>
         <div class="side-row split"><span class="k">VAT ID</span><span class="mono">{{ client.vat_id || '—' }}</span></div>
         <div class="side-row split"><span class="k">Documents</span><span>{{ LOCALES[client.locale] ?? client.locale ?? '—' }}</span></div>
       </section>
 
       <section>
-        <h3 class="section-title">Address</h3>
+        <h2 class="section-title">Address</h2>
         <div v-if="address.length" class="side-row">
           <span v-for="line in address" :key="line" class="side-row__block">{{ line }}</span>
         </div>

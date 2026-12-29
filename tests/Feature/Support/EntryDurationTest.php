@@ -51,7 +51,6 @@ test('a timer started 45 minutes ago in app time counts as 45 minutes everywhere
 
     $row = ClientProjections::index()->firstWhere('id', $this->client->id);
     expect($row['hours_ytd'])->toBe(0.8);
-    expect(end($row['sparkline']))->toBe(0.8);
 
     $sidebar = SidebarProps::sidebar($this->user);
     expect($sidebar['today_hours'])->toEqual(0.75);

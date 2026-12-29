@@ -60,20 +60,21 @@ function next() { if (canNext.value) emit('update:year', props.year + 1); }
 </script>
 
 <template>
-  <section class="ibc" role="img" :aria-label="`Monthly invoiced amounts for ${year}`">
+  <section class="ibc" :aria-label="`Monthly invoiced amounts for ${year}`">
     <div v-for="c in cells" :key="c.label" class="ibc__month" :class="{ 'is-current': c.current }" :title="c.title">
-      <span class="ibc__label">{{ c.label }}</span>
-      <div class="ibc__field">
+      <span class="sr-only">{{ c.title }}</span>
+      <span class="ibc__label" aria-hidden="true">{{ c.label }}</span>
+      <div class="ibc__field" aria-hidden="true">
         <i v-for="n in c.paid" :key="`p${n}`" class="ibc__block ibc__block--paid" />
         <i v-for="n in c.open" :key="`o${n}`" class="ibc__block ibc__block--open" />
       </div>
-      <span class="ibc__total">{{ c.total }}</span>
+      <span class="ibc__total" aria-hidden="true">{{ c.total }}</span>
     </div>
 
     <div class="ibc__legend">
       <div class="ibc__nav">
         <button class="btn sm" :disabled="!canPrev" aria-label="Previous year" @click="prev"><Icon name="arrow-left" /></button>
-        <span class="ibc__year">{{ year }}</span>
+        <span class="ibc__year" aria-live="polite">{{ year }}</span>
         <button class="btn sm" :disabled="!canNext" aria-label="Next year" @click="next"><Icon name="arrow-right" /></button>
       </div>
       <span class="ibc__key"><span class="ibc__sw ibc__sw--paid" />Paid</span>
@@ -93,6 +94,7 @@ function next() { if (canNext.value) emit('update:year', props.year + 1); }
   background: var(--paper);
 }
 .ibc__month {
+  position: relative;
   border-left: 1px solid var(--border);
   padding-left: 10px;
   display: flex; flex-direction: column; gap: 8px;

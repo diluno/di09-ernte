@@ -33,7 +33,7 @@ test('GET /clients renders Clients/Index with projection rows', function () {
                 ->where('default_rate', 145)
                 ->where('projects_count', 1)
                 ->has('hours_ytd')
-                ->has('sparkline', 14)
+                ->where('last_activity_on', now()->startOfYear()->addDays(10)->min(now())->toDateString())
                 ->etc()
             )
         );

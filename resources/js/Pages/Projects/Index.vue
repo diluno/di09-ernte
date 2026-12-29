@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import GenerativeMark from '@/Components/GenerativeMark.vue';
 import BudgetBar from '@/Components/BudgetBar.vue';
 import { fmtMoney } from '@/formatters/money.js';
+import { fmtDate } from '@/formatters/date.js';
 import { fmtHours } from '@/formatters/duration.js';
 import { glyphClass } from '@/formatters/glyph.js';
 import { rowClick } from '@/composables/useRowLink.js';
@@ -43,13 +44,14 @@ function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
 const monthName = new Date().toLocaleString('en-GB', { month: 'long' });
 
 const url = (p) => `/projects/${p.code}`;
-// Status word + badge class: archived beats everything; over budget is the only red.
-function status(p) {
-  if (p.status === 'archived') return { cls: 'archived', label: 'archived' };
-  if (p.band === 'over' && p.budget_hours > 0) return { cls: 'over', label: 'over' };
+// Only what sets a project apart gets a badge; over budget is the only red.
+// "archived" is said by the tab already, except in the mixed list.
+function flag(p) {
+  if (p.status === 'archived') return filter.value === 'archived' ? null : { cls: 'archived', label: 'archived' };
+  if (p.band === 'over' && p.budget_hours > 0) return { cls: 'over', label: 'over budget' };
   if (p.band === 'warn' && p.budget_hours > 0) return { cls: 'warn', label: 'at risk' };
   if (p.retainer) return { cls: 'active', label: 'retainer' };
-  return { cls: 'active', label: 'active' };
+  return null;
 }
 </script>
 
@@ -115,18 +117,19 @@ function status(p) {
             <th style="width: 180px">Client</th>
             <th class="num" style="width: 110px">Rate</th>
             <th style="width: 240px">Hours budget</th>
-            <th class="pad-r" style="width: 150px">Status</th>
+            <th class="num pad-r is-sorted" style="width: 200px" title="Latest time entry, invoice or estimate">Last activity ↓</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="p in projects" :key="p.id"
-              class="is-clickable" :class="{ 'is-over': status(p).cls === 'over', 'is-archived': p.status === 'archived' }"
+              class="is-clickable" :class="{ 'is-over': flag(p)?.cls === 'over', 'is-archived': p.status === 'archived' }"
               @click="rowClick($event, url(p))">
             <td class="pad-l">
               <div class="proj-cell">
                 <span class="proj-glyph" :class="glyphClass(p.client?.id ?? p.id)" aria-hidden="true">{{ p.code[0] }}</span>
                 <Link :href="url(p)" class="row-link cell-trunc strong-link" :title="p.name">{{ p.name }}</Link>
                 <span class="code-dim">{{ p.code }}</span>
+                <span v-if="flag(p)" class="badge dot" :class="flag(p).cls">{{ flag(p).label }}</span>
               </div>
             </td>
             <td class="trunc" :title="p.client.name">{{ p.client.name }}</td>
@@ -137,9 +140,12 @@ function status(p) {
             </td>
             <td>
               <BudgetBar v-if="p.budget_hours > 0" :spent="p.spent_hours" :budget="p.budget_hours" unit="h" />
-              <span v-else class="dim">no budget · {{ fmtHours(p.spent_hours) }} logged</span>
+              <span v-else class="dim">no budget{{ p.spent_hours > 0 ? ` · ${fmtHours(p.spent_hours)} logged` : '' }}</span>
             </td>
-            <td class="pad-r"><span class="badge dot" :class="status(p).cls">{{ status(p).label }}</span></td>
+            <td class="num pad-r">
+              <template v-if="p.last_activity_on">{{ fmtDate(p.last_activity_on) }}</template>
+              <span v-else class="dim">added {{ fmtDate(p.added_on) }}</span>
+            </td>
           </tr>
           <tr v-if="projects.length === 0">
             <td colspan="5" class="is-empty">No projects match this filter.</td>

@@ -293,7 +293,7 @@ function saveNote(line) {
           </td>
           <td class="pad-r ledger-actions is-shown">
             <button class="btn sm" :disabled="!chosenFor(line)" @click="confirmMatch(line)">Confirm</button>
-            <button class="btn sm ghost" title="Not an invoice payment" @click="ignore(line, true)">Ignore</button>
+            <button class="ledger-link" title="Not an invoice payment" @click="ignore(line, true)">Ignore</button>
           </td>
         </tr>
       </tbody>
@@ -329,7 +329,7 @@ function saveNote(line) {
       <div v-if="section.kind === 'card'" class="ledger-sub">
         <span class="ledger-sub__title">Kreditkarte</span>
         <span class="ledger-tally">bill paid {{ fmtDate(section.paid_on) }} · CHF {{ fmtChf(section.total) }} · {{ plural(section.lines.length, 'row', 'rows') }}</span>
-        <button class="btn sm ghost ledger-sub__action" title="Put these rows back among the unbilled charges" @click="dissolveBill(section)">Dissolve bill</button>
+        <button class="ledger-link ledger-sub__action" title="Put these rows back among the unbilled charges" @click="dissolveBill(section)">Dissolve bill</button>
       </div>
       <table class="table table--docs table--ledger">
         <thead>
@@ -396,7 +396,7 @@ function saveNote(line) {
                   <Link :href="`/receipts/${r.id}`" class="cell-trunc" :title="r.filename">{{ r.label }}</Link>
                   <span class="sub">{{ RECEIPT_NOTE[r.note] ?? RECEIPT_METHOD[r.method] ?? r.method }}</span>
                   <span class="doc-tools is-shown">
-                    <button class="btn sm" @click="confirmReceipt(r, line)">Confirm</button>
+                    <button class="ledger-link is-strong" @click="confirmReceipt(r, line)">Confirm</button>
                     <button class="ledger-link" title="Not this receipt" @click="unmatchReceipt(r)">Reject</button>
                   </span>
                 </div>
@@ -418,10 +418,10 @@ function saveNote(line) {
               </template>
             </td>
             <td class="pad-r ledger-actions">
-              <button v-if="line.match_state === 'matched' && line.invoice" class="btn sm ghost" @click="unmatch(line)">Undo</button>
-              <button v-else-if="line.match_state === 'ignored'" class="btn sm ghost" @click="ignore(line, false)">Restore</button>
-              <button v-else-if="line.needs_receipt && !line.receipts.length && !line.creates" class="btn sm ghost" title="This row never has a document" @click="setNoReceipt(line, true)">None needed</button>
-              <button v-else-if="line.no_receipt" class="btn sm ghost" @click="setNoReceipt(line, false)">Needs one</button>
+              <button v-if="line.match_state === 'matched' && line.invoice" class="ledger-link" @click="unmatch(line)">Undo</button>
+              <button v-else-if="line.match_state === 'ignored'" class="ledger-link" @click="ignore(line, false)">Restore</button>
+              <button v-else-if="line.needs_receipt && !line.receipts.length && !line.creates" class="ledger-link" title="This row never has a document" @click="setNoReceipt(line, true)">None needed</button>
+              <button v-else-if="line.no_receipt" class="ledger-link" @click="setNoReceipt(line, false)">Needs one</button>
             </td>
           </tr>
         </tbody>

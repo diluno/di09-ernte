@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Client;
 use App\Models\Project;
 use App\Support\DashboardProjections;
+use App\Support\LastActivity;
 use App\Support\ProjectDetail;
 use App\Support\ProjectProjections;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,11 @@ class ProjectController extends Controller
         $search = $request->string('q')->toString() ?: null;
 
         return Inertia::render('Projects/Index', [
-            'projects' => DashboardProjections::projects($filter, $search)->values(),
+            'projects' => LastActivity::order(
+                DashboardProjections::projects($filter, $search),
+                LastActivity::byProject(),
+                Project::pluck('created_at', 'id'),
+            ),
             // DashboardProjections::stats is shared with the API; the web strip adds its own figures.
             'stats' => [
                 ...DashboardProjections::stats($request->user()),
