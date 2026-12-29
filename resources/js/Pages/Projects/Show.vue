@@ -53,6 +53,12 @@ onMounted(() => {
 const { pending, pendingKey, run: act } = usePendingAction();
 const isArchived = computed(() => props.project.status === 'archived');
 
+function moveTask(index, step) {
+  const order = props.tasks.map((t) => t.id);
+  [order[index], order[index + step]] = [order[index + step], order[index]];
+  act('patch', '/tasks/reorder', { order });
+}
+
 function togglePin() {
   act('post', `/projects/${props.project.code}/${props.project.is_pinned ? 'unpin' : 'pin'}`, {}, { key: 'pin' });
 }
@@ -181,7 +187,11 @@ const statusMeta = computed(() => {
       <section class="detail-section">
         <h2 class="section-title">Tasks <span v-if="tasks.length" class="count">{{ tasks.length }}</span></h2>
         <div class="task-list">
-          <TaskRow v-for="t in tasks" :key="t.id" :task="t" :project-id="project.id" />
+          <TaskRow
+            v-for="(t, i) in tasks" :key="t.id" :task="t"
+            :first="i === 0" :last="i === tasks.length - 1"
+            @move="moveTask(i, $event)"
+          />
           <div v-if="tasks.length === 0 && !showAddTask" class="section-empty">No tasks yet.</div>
         </div>
         <form v-if="showAddTask" class="task-add" @submit.prevent="submitTask">

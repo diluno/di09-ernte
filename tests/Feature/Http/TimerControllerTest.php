@@ -199,8 +199,14 @@ test('POST /timer/stop ends the running entry', function () {
     $this->post('/timer/start', ['project_id' => $this->project->id]);
     expect(TimeEntry::running()->count())->toBe(1);
 
-    $this->post('/timer/stop')->assertRedirect();
+    $this->travel(75)->minutes();
+    $this->post('/timer/stop')->assertRedirect()
+        ->assertSessionHas('success', "Timer stopped: {$this->project->name}, 1:15 h.");
     expect(TimeEntry::running()->count())->toBe(0);
+});
+
+test('POST /timer/stop says nothing when no timer is running', function () {
+    $this->post('/timer/stop')->assertRedirect()->assertSessionMissing('success');
 });
 
 test('POST /timer/switch behaves like start', function () {

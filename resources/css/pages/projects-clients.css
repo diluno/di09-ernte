@@ -58,9 +58,8 @@
 .side-mail:hover { color: var(--ink); text-decoration-color: var(--ink); }
 
 /* ─────────────────────── Tasks (TaskRow) ─────────────────────── */
-.task-list { container-type: inline-size; }
 .task-row {
-  grid-template-columns: 14px minmax(0, 1fr) 110px 48px 140px;
+  grid-template-columns: 14px minmax(0, 1fr) 110px 48px 140px 28px;
   padding: 10px 0;
   font-size: var(--fs-md);
 }
@@ -77,13 +76,17 @@
 .task-bar-fill { background: var(--ink); }
 .task-bar-fill.warn { background: var(--amber-fill); }
 .task-bar-fill.over { background: var(--red); }
-@container (max-width: 520px) {
-  .task-row { grid-template-columns: 14px minmax(0, 1fr) 100px 44px; }
+/* Where the main column is under about 520px. Not a container query: that would
+   catch the fixed position of the row's menu in some browsers. */
+@media (max-width: 599px), (min-width: 1100px) and (max-width: 1180px) {
+  .task-row { grid-template-columns: 14px minmax(0, 1fr) 100px 44px 28px; }
   .task-bar { display: none; }
 }
 .task-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .task-add .input:first-child { flex: 1 1 220px; width: auto; }
 .task-add .input.num { flex: 0 0 110px; width: 110px; }
+.task-edit { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.task-edit .error { flex-basis: 100%; }
 .task-add-toggle { margin-top: 10px; margin-left: -9px; }
 .detail-section > .error { display: block; margin-top: 6px; }
 

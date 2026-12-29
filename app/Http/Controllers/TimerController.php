@@ -45,9 +45,14 @@ class TimerController extends Controller
 
     public function stop(Request $request): RedirectResponse
     {
-        $this->timer->stop($request->user());
+        $entry = $this->timer->stop($request->user());
+        if (! $entry) {
+            return back();
+        }
 
-        return back();
+        $minutes = intdiv($entry->duration_seconds, 60);
+
+        return back()->with('success', sprintf('Timer stopped: %s, %d:%02d h.', $entry->project->name, intdiv($minutes, 60), $minutes % 60));
     }
 
     public function switch(StartTimerRequest $request): RedirectResponse

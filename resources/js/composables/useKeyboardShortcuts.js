@@ -66,7 +66,9 @@ export function useKeyboardShortcuts({ openCommandPalette, openProjectPalette })
       return;
     }
 
-    if (event.key === ' ') {
+    // Only where the timer is in view: on any other page space scrolls, and must
+    // not stop the clock unnoticed.
+    if (event.key === ' ' && window.location.pathname === '/timer') {
       event.preventDefault();
       if (page.props.running_entry) {
         descriptionSaved().then(() => router.post('/timer/stop', {}, { preserveScroll: true }));
