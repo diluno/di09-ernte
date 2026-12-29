@@ -27,6 +27,7 @@ import IconUpload from '~icons/pixelarticons/upload';
 import IconNote from '~icons/pixelarticons/note';
 import IconFile from '~icons/pixelarticons/file-text';
 import IconCreditCard from '~icons/pixelarticons/credit-card';
+import IconHome from '~icons/pixelarticons/home';
 import IconMenu from '~icons/pixelarticons/menu';
 
 const MAP = {
@@ -55,6 +56,7 @@ const MAP = {
   note: IconNote,
   file: IconFile,
   'credit-card': IconCreditCard,
+  home: IconHome,
   menu: IconMenu,
 };
 

@@ -10,6 +10,7 @@ import { fmtMoney } from '@/formatters/money.js';
 import { fmtDate, fmtWeekday, parseDate, toIsoDate, todayIso } from '@/formatters/date.js';
 import { fmtClock } from '@/formatters/duration.js';
 import { glyphClass } from '@/formatters/glyph.js';
+import { startTimer, useTimer } from '@/composables/useTimer.js';
 
 defineOptions({ layout: AppLayout });
 
@@ -43,9 +44,11 @@ function goToday() {
   goToDate(todayIso());
 }
 
-function startProject(projectId) {
-  router.post('/timer/start', { project_id: projectId }, { preserveScroll: true });
-}
+// The running row follows the description typed in the hero.
+const { running } = useTimer();
+const rows = computed(() => props.entries.map((e) => (
+  e.id === running.value?.id ? { ...e, description: running.value.description } : e
+)));
 
 const totalShare = (sec) => props.totals.total_seconds ? (sec / props.totals.total_seconds) * 100 : 0;
 
@@ -133,7 +136,7 @@ function closeManual() {
 
       <section>
         <h2 class="section-title">{{ is_today ? "Today's entries" : 'Entries' }} · {{ entries.length }}</h2>
-        <EntryRow v-for="(e, i) in entries" :key="e.id" :entry="e" :color-index="i" @edit="startEdit" @delete="deleteEntry" />
+        <EntryRow v-for="(e, i) in rows" :key="e.id" :entry="e" :color-index="i" @edit="startEdit" @delete="deleteEntry" />
         <div v-if="entries.length === 0" class="side-row is-muted">{{ is_today ? 'No entries today yet.' : 'No entries this day.' }}</div>
       </section>
     </div>
@@ -166,7 +169,7 @@ function closeManual() {
           type="button"
           class="side-row timer-quick"
           :aria-label="`Start timer on ${p.name}`"
-          @click="startProject(p.id)"
+          @click="startTimer(p.id)"
         >
           <span class="proj-glyph" :class="glyphClass(p.client_id ?? p.id)" aria-hidden="true">{{ p.code[0] }}</span>
           <span class="cell-trunc">{{ p.name }}</span>
@@ -179,7 +182,8 @@ function closeManual() {
         <div class="side-row split"><span>Start / stop timer</span><span class="kbd">space</span></div>
         <div class="side-row split"><span>New entry</span><span class="kbd">n</span></div>
         <div class="side-row split"><span>Jump palette</span><span class="kbd">⌘K</span></div>
-        <div class="side-row split"><span>Projects / Clients / Invoices</span><span class="kbd">g</span></div>
+        <div class="side-row split"><span>Overview / Projects / Timer</span><span class="kbd">g o / d / t</span></div>
+        <div class="side-row split"><span>Clients / Invoices</span><span class="kbd">g c / i</span></div>
       </section>
     </aside>
   </div>

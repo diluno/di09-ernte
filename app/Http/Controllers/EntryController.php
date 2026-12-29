@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateEntryRequest;
 use App\Models\TimeEntry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class EntryController extends Controller
 {
@@ -23,9 +24,12 @@ class EntryController extends Controller
         return back();
     }
 
-    public function update(UpdateEntryRequest $request, TimeEntry $entry): RedirectResponse
+    public function update(UpdateEntryRequest $request, TimeEntry $entry): RedirectResponse|Response
     {
         if ($locked = $this->rejectIfInvoiced($entry)) {
+            // The running timer's description is saved in the background (useTimer.js).
+            abort_if($request->wantsJson(), 409);
+
             return $locked;
         }
 
@@ -35,7 +39,8 @@ class EntryController extends Controller
             $data['description'] = $data['description'] ?? '';
         }
         $entry->update($data);
-        return back();
+
+        return $request->wantsJson() ? response()->noContent() : back();
     }
 
     public function destroy(Request $request, TimeEntry $entry): RedirectResponse

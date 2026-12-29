@@ -32,7 +32,7 @@ defineEmits(['open-command', 'toggle-nav']);
     >
       <Icon :name="navOpen ? 'close' : 'menu'" />
     </button>
-    <Link href="/projects" class="wordmark">
+    <Link href="/overview" class="wordmark">
       <Icon name="leaf" class="wordmark-mark" />
       <span>ernte</span>
       <template v-if="showMark">

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useTimer } from '@/composables/useTimer.js';
 import { fmtMoney } from '@/formatters/money.js';
 import { fmtTime } from '@/formatters/date.js';
@@ -10,7 +10,7 @@ defineProps({
   quiet: { type: Boolean, default: false },
 });
 
-const { running, elapsedSeconds, stop, discard, pending } = useTimer();
+const { running, elapsedSeconds, stop, discard, pending, saveDescription, saveFailed } = useTimer();
 
 const earnings = computed(() => {
   if (!running.value) return 0;
@@ -23,7 +23,29 @@ const startedAtLocal = computed(() => {
   return fmtTime(running.value.started_at);
 });
 
-const description = computed(() => running.value?.description || running.value?.task?.name || '');
+// What the time is for: saved shortly after typing stops, and at once on Enter or leaving the field.
+const description = ref(running.value?.description ?? '');
+const input = ref(null);
+let saveTimer = null;
+
+function save() {
+  clearTimeout(saveTimer);
+  saveDescription(description.value.trim());
+}
+function onInput() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 800);
+}
+onBeforeUnmount(save);
+
+watch(() => running.value?.id, (id) => {
+  clearTimeout(saveTimer);
+  description.value = running.value?.description ?? '';
+  // Just started here: type away. Not on touch, where it would open the keyboard.
+  if (id && !description.value && !window.matchMedia('(pointer: coarse)').matches) {
+    nextTick(() => requestAnimationFrame(() => input.value?.focus()));
+  }
+});
 </script>
 
 <template>
@@ -32,7 +54,20 @@ const description = computed(() => running.value?.description || running.value?.
       <span class="timer-hero__label"><span class="timer-hero__dot" aria-hidden="true" />Running · {{ running.project.name }}</span>
       <span class="timer-hero__since">since {{ startedAtLocal }}</span>
     </div>
-    <div class="timer-hero__desc" :class="{ 'is-empty': !description }">{{ description || 'untitled' }}</div>
+    <input
+      ref="input"
+      v-model="description"
+      type="text"
+      class="timer-hero__desc"
+      maxlength="500"
+      autocomplete="off"
+      aria-label="Description"
+      :placeholder="running.task?.name || 'What are you working on?'"
+      @input="onInput"
+      @blur="save"
+      @keydown.enter.prevent="$event.target.blur()"
+    />
+    <p v-if="saveFailed" class="error" role="alert">The description could not be saved. Change it or press Enter in the field to try again.</p>
 
     <div class="timer-display" role="timer" aria-live="off">
       {{ fmtClock(elapsedSeconds) }}<span class="ms">:{{ String(elapsedSeconds % 60).padStart(2, '0') }}</span>

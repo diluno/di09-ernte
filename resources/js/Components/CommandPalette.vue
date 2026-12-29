@@ -2,6 +2,7 @@
 import axios from 'axios';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { startTimer } from '@/composables/useTimer.js';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -70,10 +71,7 @@ function choose(result = results.value[active.value]) {
   if (!result) return;
 
   if (props.mode === 'project') {
-    router.post('/timer/start', { project_id: result.id }, {
-      preserveScroll: true,
-      onFinish: close,
-    });
+    startTimer(result.id, { onFinish: close });
     return;
   }
 

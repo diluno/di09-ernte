@@ -17,7 +17,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect('/projects');
+    $response->assertRedirect('/overview');
 });
 
 test('users can not authenticate with invalid password', function () {

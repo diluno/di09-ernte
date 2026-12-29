@@ -65,8 +65,19 @@
 }
 .timer-hero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
 .timer-hero__since { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); }
-.timer-hero__desc { margin-top: 10px; font-size: var(--fs-lg); color: var(--ink); overflow-wrap: anywhere; }
-.timer-hero__desc.is-empty { color: var(--ink-3); font-style: italic; }
+/* Reads as text until it is pointed at or edited. */
+.timer-hero__desc {
+  display: block; width: 100%;
+  margin-top: 10px; padding: 6px 0;
+  border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0;
+  background: transparent;
+  font-size: var(--fs-lg); color: var(--ink);
+  text-overflow: ellipsis;
+}
+.timer-hero__desc::placeholder { color: var(--ink-3); opacity: 1; }
+.timer-hero__desc:hover { border-bottom-color: var(--ink-3); }
+.timer-hero__desc:focus { outline: 0; border-bottom-color: var(--green); box-shadow: 0 1px 0 var(--green); }
+.timer-hero > .error { margin: 6px 0 0; }
 /* 96px on a wide window, scaling down so HH:MM:SS fits a phone (≈ 3.4em wide). */
 .timer-display { font-size: clamp(52px, calc(4vw + 40px), 96px); margin-top: 20px; white-space: nowrap; }
 .timer-display .ms { font-size: .58em; }

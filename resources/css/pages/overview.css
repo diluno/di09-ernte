@@ -1,0 +1,15 @@
+/* Page-specific Ledger styles: overview (Pages/Overview.vue). */
+.overview-subject > .cell-trunc { display: block; }
+.overview-subject .sub { font-size: 12px; color: var(--ink-3); }
+.table tbody td.dim.is-red { color: var(--red); }
+.table tbody td.overview-action { text-align: right; }
+.overview-all { display: inline-block; margin-top: 12px; font-size: var(--fs-sm); }
+.table--overview .is-narrow { display: none; }
+/* Phones: dates and time left move under the subject, so the amount stays on screen. */
+@media (max-width: 599px) {
+  .table-wrap.detail-table > .table--overview { min-width: 0; }
+  .table--overview .is-wide { display: none; }
+  .table--overview tbody td { padding-top: 9px; padding-bottom: 9px; }
+  .table--overview .is-narrow { display: block; }
+  .table--overview .is-narrow.is-red { color: var(--red); }
+}

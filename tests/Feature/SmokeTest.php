@@ -14,11 +14,12 @@ beforeEach(function () {
     ]);
 });
 
-test('redirect from / to /projects', function () {
-    $this->actingAs($this->user)->get('/')->assertRedirect('/projects');
+test('redirect from / to /overview', function () {
+    $this->actingAs($this->user)->get('/')->assertRedirect('/overview');
 });
 
 dataset('pages', [
+    ['/overview', 'Overview',  'Overview'],
     ['/projects', 'Projects',  'Projects/Index'],
     ['/timer',    'Today',     'Timer/Today'],
     ['/clients',  'Clients',   'Clients/Index'],

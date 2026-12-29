@@ -209,3 +209,28 @@ test('entries on a draft invoice stay editable and deletable', function () {
     $this->delete("/entries/{$entry->id}")->assertSessionHasNoErrors();
     expect(TimeEntry::find($entry->id))->toBeNull();
 });
+
+test('PATCH /entries/{id} as JSON describes the running timer without stopping it', function () {
+    $this->post('/timer/start', ['project_id' => $this->project->id]);
+    $entry = TimeEntry::running()->first();
+
+    $this->patchJson("/entries/{$entry->id}", ['description' => 'Kick-off call'])->assertNoContent();
+    expect($entry->fresh()->description)->toBe('Kick-off call')
+        ->and($entry->fresh()->ended_at)->toBeNull();
+
+    $this->patchJson("/entries/{$entry->id}", ['description' => ''])->assertNoContent();
+    expect($entry->fresh()->description)->toBe('');
+
+    $this->patchJson("/entries/{$entry->id}", ['description' => str_repeat('x', 501)])->assertUnprocessable();
+});
+
+test('PATCH /entries/{id} as JSON refuses an entry on an issued invoice', function () {
+    $invoice = \App\Models\Invoice::factory()->create(['status' => 'sent']);
+    $entry = TimeEntry::factory()->create([
+        'user_id' => $this->user->id, 'project_id' => $this->project->id,
+        'description' => 'billed', 'invoice_id' => $invoice->id,
+    ]);
+
+    $this->patchJson("/entries/{$entry->id}", ['description' => 'changed'])->assertConflict();
+    expect($entry->fresh()->description)->toBe('billed');
+});

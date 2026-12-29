@@ -5,6 +5,7 @@
 @import './pages/documents.css';
 @import './pages/projects-clients.css';
 @import './pages/timer-settings.css';
+@import './pages/overview.css';
 
 @font-face {
   font-family: 'Beausite';

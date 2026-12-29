@@ -19,6 +19,7 @@ const page = usePage();
 const sidebar = computed(() => page.props.sidebar ?? { nav_counts: {}, pinned: [], week_hours: [0,0,0,0,0,0,0], today_hours: 0 });
 
 const NAV = computed(() => [
+  { id: 'overview', href: '/overview', label: 'Overview', icon: 'home', count: null },
   { id: 'projects', href: '/projects', label: 'Projects', icon: 'briefcase', count: sidebar.value.nav_counts.projects },
   { id: 'timer',    href: '/timer',    label: 'Timer',    icon: 'clock', count: sidebar.value.today_hours ? fmtHours(sidebar.value.today_hours) : null },
   { id: 'clients',  href: '/clients',  label: 'Clients',  icon: 'users', count: sidebar.value.nav_counts.clients },

@@ -10,13 +10,13 @@ test('registration route is removed', function () {
     get('/register')->assertNotFound();
 });
 
-test('seeded user can log in and lands on /projects', function () {
+test('seeded user can log in and lands on /overview', function () {
     $this->seed(BootstrapSeeder::class);
 
     $this->post('/login', [
         'email' => env('ERNTE_USER_EMAIL', 'owner@ernte.local'),
         'password' => env('ERNTE_USER_PASSWORD', 'changeme'),
-    ])->assertRedirect('/projects');
+    ])->assertRedirect('/overview');
 });
 
 test('bootstrap seeding does not overwrite an existing account', function () {
