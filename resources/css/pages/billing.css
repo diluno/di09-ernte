@@ -1,5 +1,9 @@
 /* Page-specific Ledger styles: billing. Shared building blocks live in base.css (see design/ledger/components.md). */
 
+/* ─────────────── Invoices list ─────────────── */
+/* The subject absorbs the slack; without a minimum it collapses to nothing below ~1200px. */
+.table-wrap > .table--invoices { min-width: 1000px; }
+
 /* ─────────────── Recurring invoices list ─────────────── */
 /* Fixed layout gives the slack to "Next invoice"; keep it readable before the wrap scrolls. */
 .table-wrap > .table--recurring { min-width: 1000px; }

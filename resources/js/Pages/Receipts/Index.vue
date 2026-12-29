@@ -241,7 +241,8 @@ onBeforeUnmount(() => { clearInterval(timer); clearFollowUps(); });
 .rc-unit { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
 /* Fixed columns stay narrow enough that the vendor always has room; the least needed
    columns drop out as the window narrows, so the table never scrolls sideways. */
-th.rc-date { width: 132px; }
+th.rc-date { width: 148px; }
+td.rc-date { white-space: nowrap; }
 th.rc-file { width: 30%; }
 th.rc-total { width: 140px; }
 th.rc-folder { width: 112px; }

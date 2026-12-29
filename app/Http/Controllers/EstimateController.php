@@ -211,6 +211,10 @@ class EstimateController extends Controller
 
     public function destroy(Estimate $estimate): RedirectResponse
     {
+        if (! $estimate->isDeletable()) {
+            return back()->with('error', "Estimate {$estimate->number} was accepted and cannot be deleted.");
+        }
+
         $number = $estimate->number;
 
         if ($estimate->pdf_path && Storage::disk('local')->exists($estimate->pdf_path)) {
@@ -254,6 +258,17 @@ class EstimateController extends Controller
         }
 
         return back()->with('success', "Estimate {$estimate->number} declined.");
+    }
+
+    public function reopen(Estimate $estimate, EstimateLifecycle $lifecycle): RedirectResponse
+    {
+        try {
+            $lifecycle->reopen($estimate);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Estimate {$estimate->number} reopened.");
     }
 
     public function convert(Estimate $estimate, EstimateLifecycle $lifecycle): RedirectResponse

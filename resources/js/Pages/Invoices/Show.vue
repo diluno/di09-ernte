@@ -1,10 +1,10 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import ActionMenu from '@/Components/ActionMenu.vue';
-import { fmtDate, fmtDateShort, fmtDateTime } from '@/formatters/date.js';
+import { fmtDate, fmtDateShort, fmtDateTime, todayIso } from '@/formatters/date.js';
 import { fmtMoney } from '@/formatters/money.js';
 import { fmtHours } from '@/formatters/duration.js';
 import { usePendingAction, recipientList } from '@/composables/usePendingAction.js';
@@ -43,7 +43,29 @@ function markSent() {
     confirm: `Mark invoice #${props.invoice.number} as sent? It will be locked from editing.`,
   });
 }
-function markPaid() { act('post', `/invoices/${props.invoice.id}/paid`, {}, { key: 'paid' }); }
+// "Mark paid" asks for the day the money arrived (today unless changed).
+const payDialog = ref(null);
+const paidOn = ref('');
+const payError = ref(null);
+function askPaid() {
+  paidOn.value = todayIso();
+  payError.value = null;
+  payDialog.value?.showModal();
+}
+function markPaid() {
+  act('post', `/invoices/${props.invoice.id}/paid`, { paid_on: paidOn.value }, {
+    key: 'paid',
+    onSuccess: () => payDialog.value?.close(),
+    onError: (errors) => { payError.value = Object.values(errors)[0] ?? null; },
+  });
+}
+function reopen() {
+  const late = props.invoice.due_on && props.invoice.due_on < todayIso() && !props.invoice.reminders_paused;
+  act('post', `/invoices/${props.invoice.id}/reopen`, {}, {
+    confirm: `Reopen invoice #${props.invoice.number}? It goes back to "sent" and the payment date is removed.`
+      + (late ? '\n\nIt is past its due date, so automatic payment reminders to the client start again. Pause them in this menu if you do not want that.' : ''),
+  });
+}
 function voidIt() {
   act('post', `/invoices/${props.invoice.id}/void`, {}, {
     confirm: `Void invoice #${props.invoice.number}? Linked entries will become billable again.`,
@@ -79,6 +101,8 @@ const menuItems = computed(() => {
       : { label: 'Pause reminders', action: pauseReminders });
     items.push({ label: 'Send reminder now', action: remindNow });
   }
+  // A payment linked from the bank is undone on the Bank page instead.
+  if (props.invoice.status === 'paid' && !props.invoice.payments.length) items.push({ label: 'Reopen…', action: reopen });
   if (!isClosed.value) items.push({ label: 'Void invoice', action: voidIt });
   // Only drafts and never-sent void invoices can be deleted (Invoice::isDeletable); the rest stay on record.
   if (props.invoice.deletable) items.push({ label: 'Delete…', action: destroy, danger: true });
@@ -148,10 +172,25 @@ function eventDetail(e) {
     <div class="page-actions">
       <a :href="pdf_url" class="btn"><Icon name="download" />PDF</a>
       <button v-if="isDraft" class="btn primary" :disabled="pending" @click="send">{{ pendingKey === 'send' ? 'Sending…' : 'Send by email' }}</button>
-      <button v-else-if="isSent" class="btn primary" :disabled="pending" @click="markPaid"><Icon name="check" />{{ pendingKey === 'paid' ? 'Saving…' : 'Mark paid' }}</button>
+      <button v-else-if="isSent" class="btn primary" :disabled="pending" @click="askPaid"><Icon name="check" />Mark paid</button>
       <ActionMenu v-if="menuItems.length" :items="menuItems" :disabled="pending" />
     </div>
   </div>
+
+  <dialog ref="payDialog" class="dialog" aria-labelledby="pay-title">
+    <form @submit.prevent="markPaid">
+      <h2 id="pay-title" class="section-title">Mark invoice {{ invoice.number }} as paid</h2>
+      <label class="field">
+        <span>Payment date</span>
+        <input v-model="paidOn" type="date" class="input" required :max="todayIso()" :aria-invalid="!!payError" />
+        <small v-if="payError" class="error" role="alert">{{ payError }}</small>
+      </label>
+      <div class="dialog__foot">
+        <button type="submit" class="btn primary" :disabled="pending">{{ pendingKey === 'paid' ? 'Saving…' : 'Mark paid' }}</button>
+        <button type="button" class="btn ghost" @click="payDialog.close()">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="stats">
     <div class="stat">

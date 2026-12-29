@@ -53,6 +53,6 @@ function label(raw) {
   font-size: 12px;
   color: var(--ink-3);
 }
-.pagination__links { display: flex; gap: 4px; }
+.pagination__links { display: flex; flex-wrap: wrap; gap: 4px; }
 .pagination__links .btn { min-width: 32px; justify-content: center; }
 </style>

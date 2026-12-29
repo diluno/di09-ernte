@@ -12,7 +12,7 @@ const props = defineProps({
 });
 
 const form = useForm({
-  client_id: props.client_id ?? props.clients[0]?.id ?? null,
+  client_id: props.client_id ?? '',
   name: '', code: '', description: '',
   billable: true, budget_hours: null, budget_amount: null, rate: null, // money in CHF
   started_on: '', deadline_on: '',
@@ -53,6 +53,7 @@ function submit() {
           <label class="field span-2">
             <span>Client</span>
             <select v-model="form.client_id" class="select" required :aria-invalid="!!form.errors.client_id">
+              <option value="" disabled>Select a client…</option>
               <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
             </select>
             <small v-if="!clients.length" class="hint">No active clients. <Link href="/clients/create" class="link-ink">Create a client</Link> first.</small>

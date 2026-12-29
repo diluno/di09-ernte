@@ -49,6 +49,11 @@ function accept() { act('post', `${base.value}/accept`, {}, { key: 'accept' }); 
 function decline() {
   act('post', `${base.value}/decline`, {}, { confirm: `Mark estimate #${props.estimate.number} as declined?` });
 }
+function reopen() {
+  act('post', `${base.value}/reopen`, {}, {
+    confirm: `Reopen estimate #${props.estimate.number}? It goes back to "sent", without a decision.`,
+  });
+}
 function convert() {
   act('post', `${base.value}/convert`, {}, {
     key: 'convert',
@@ -68,9 +73,11 @@ const menuItems = computed(() => [
   isDraft.value && { label: 'Edit', href: `/estimates/${props.estimate.number}/edit` },
   isDraft.value && { label: 'Mark as sent', action: markSent },
   isSent.value && { label: 'Decline', action: decline },
-  { separator: true },
-  { label: 'Delete…', action: destroy, danger: true },
-].filter(Boolean).filter((item, i, all) => !(item.separator && i === 0)));
+  (isAccepted.value || props.estimate.status === 'declined') && !converted.value && { label: 'Reopen…', action: reopen },
+  // An accepted estimate stays on record (Estimate::isDeletable).
+  props.estimate.deletable && { separator: true },
+  props.estimate.deletable && { label: 'Delete…', action: destroy, danger: true },
+].filter(Boolean).filter((item, i) => !(item.separator && i === 0)));
 
 // ── Formatting ──
 function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
@@ -97,7 +104,7 @@ const hoursFoot = computed(() => {
 // ── Activity ──
 const EVENT_LABEL = {
   created: 'Created', sent: 'Sent', accepted: 'Accepted', declined: 'Declined',
-  converted: 'Converted to invoice', pdf_generated: 'Generated PDF',
+  converted: 'Converted to invoice', pdf_generated: 'Generated PDF', reopened: 'Reopened',
 };
 const fmtWhen = (iso) => fmtDateTime(iso, { short: true });
 function eventDetail(e) {
@@ -131,7 +138,7 @@ function eventDetail(e) {
       <button v-if="isDraft" class="btn primary" :disabled="pending" @click="send">{{ pendingKey === 'send' ? 'Sending…' : 'Send by email' }}</button>
       <button v-else-if="isSent" class="btn primary" :disabled="pending" @click="accept"><Icon name="check" />{{ pendingKey === 'accept' ? 'Saving…' : 'Accept' }}</button>
       <button v-else-if="isAccepted && !converted" class="btn primary" :disabled="pending" @click="convert">{{ pendingKey === 'convert' ? 'Converting…' : 'Convert to invoice' }}</button>
-      <ActionMenu :items="menuItems" :disabled="pending" />
+      <ActionMenu v-if="menuItems.length" :items="menuItems" :disabled="pending" />
     </div>
   </div>
 

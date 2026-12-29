@@ -26,7 +26,7 @@ function setFilter(f) {
 let t = null;
 function onSearch() {
   if (t) clearTimeout(t);
-  t = setTimeout(() => router.get('/estimates', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true }), 250);
+  t = setTimeout(() => router.get('/estimates', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true, replace: true }), 250);
 }
 
 // Stat tiles show whole francs (aggregates); rows always show two decimals.
@@ -54,7 +54,7 @@ const ROW_CLASS = { expired: 'is-overdue', draft: 'is-draft', sent: 'is-sent', a
 
   <div class="page-head">
     <div>
-      <div class="crumb">Estimates · FY {{ new Date().getFullYear() }} · {{ plural(counts.all, 'document', 'documents') }}</div>
+      <div class="crumb">Estimates · {{ plural(counts.all, 'estimate', 'estimates') }}</div>
       <h1 class="page-title">Estimates</h1>
     </div>
     <div class="page-actions">
@@ -91,7 +91,7 @@ const ROW_CLASS = { expired: 'is-overdue', draft: 'is-draft', sent: 'is-sent', a
   </div>
 
   <div class="filter-row">
-    <button v-for="tab in TABS" :key="tab.id" class="chip" :class="{ 'is-red': tab.red }" :aria-pressed="filter === tab.id" @click="setFilter(tab.id)">
+    <button v-for="tab in TABS" :key="tab.id" class="chip" :class="{ 'is-red': tab.red && tab.count > 0 }" :aria-pressed="filter === tab.id" @click="setFilter(tab.id)">
       {{ tab.label }} <span class="dim">{{ tab.count }}</span>
     </button>
     <label class="search">

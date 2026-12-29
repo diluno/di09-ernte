@@ -38,7 +38,7 @@
 /* Data tables inside .detail-main: bleed by the cell padding so the text lines up
    with the section rule; keep a readable minimum and scroll inside the wrapper. */
 .table-wrap.detail-table { margin: 0 -12px; padding-bottom: 0; }
-.table-wrap.detail-table > .table { min-width: 600px; }
+.table-wrap.detail-table > .table { min-width: 690px; }
 
 /* Aside: the same section rhythm as .invoice-side (Invoices/Show). */
 .side-sections { display: flex; flex-direction: column; gap: 32px; min-width: 0; }

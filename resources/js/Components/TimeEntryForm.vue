@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { parseDate, toIsoDate } from '@/formatters/date.js';
 import { parseDuration, minutesToInput } from '@/formatters/duration.js';
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
 
 // Manual entry (POST /entries) or editing one (PATCH /entries/{id}) on the timer
 // page. The page re-mounts it (keyed by the entry) for each entry it edits.
@@ -25,6 +26,9 @@ const form = useForm({
   billable: props.entry ? props.entry.billable : true,
 });
 const durationText = ref(props.entry ? minutesToInput(Math.round(props.entry.duration_seconds / 60)) : '1:00');
+
+const initialDuration = durationText.value;
+useUnsavedGuard(() => form.isDirty || durationText.value !== initialDuration);
 
 const durationMinutes = computed(() => parseDuration(durationText.value));
 const durationPreview = computed(() =>

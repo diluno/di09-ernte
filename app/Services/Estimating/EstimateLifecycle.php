@@ -155,6 +155,24 @@ class EstimateLifecycle
         });
     }
 
+    /** accepted|declined -> sent: undo of a decision recorded by mistake. */
+    public function reopen(Estimate $estimate): void
+    {
+        DB::transaction(function () use ($estimate) {
+            $this->lock($estimate);
+
+            if (! in_array($estimate->status, ['accepted', 'declined'], true)) {
+                throw new \DomainException("Only an accepted or declined estimate can be reopened (status: {$estimate->status}).");
+            }
+            if ($estimate->converted_invoice_id !== null) {
+                throw new \DomainException("Estimate {$estimate->number} has been invoiced and cannot be reopened.");
+            }
+
+            $estimate->update(['status' => 'sent', 'decided_at' => null]);
+            $this->event($estimate, 'reopened');
+        });
+    }
+
     /**
      * Build a draft invoice from an accepted estimate's lines and link the two.
      * The resulting invoice is a normal draft — the user sends it through the

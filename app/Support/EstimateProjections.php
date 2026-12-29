@@ -76,6 +76,7 @@ class EstimateProjections
             'number' => $estimate->number,
             'status' => $estimate->status,
             'expired' => $estimate->expired,
+            'deletable' => $estimate->isDeletable(),
             // Whole days until valid_until for a sent estimate (0 = last valid day),
             // and how long ago it ran out once expired; null when not applicable.
             'days_left' => ($estimate->status === 'sent' && $validUntil && ! $estimate->expired)

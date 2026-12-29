@@ -175,7 +175,7 @@ class InvoiceLifecycle
         });
     }
 
-    /** paid -> sent: undo of a payment that a statement import had recorded. */
+    /** paid -> sent: undo of a payment recorded by a statement import or by hand. */
     public function reopen(Invoice $invoice): void
     {
         DB::transaction(function () use ($invoice) {

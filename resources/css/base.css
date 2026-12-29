@@ -102,12 +102,16 @@ a { color: inherit; text-decoration: none; }
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--green);
 }
+/* A 9px square in a 24px target. */
 .timer-stop {
-  width: 9px; height: 9px;
-  border-radius: 2px;
-  background: currentColor;
-  margin-left: 4px;
+  display: grid; place-items: center;
+  flex: 0 0 auto;
+  width: 24px; height: 24px;
+  margin: -3px -5px -3px -4px;
+  border-radius: 50%;
 }
+.timer-stop::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.timer-stop:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .timer-stop:disabled { opacity: .4; cursor: default; }
 
 .user-chip { color: var(--ink); font-size: 13px; }
@@ -515,6 +519,18 @@ a { color: inherit; text-decoration: none; }
   .form-grid, .form-grid.cols-3 { grid-template-columns: minmax(0, 1fr); }
   .span-2 { grid-column: span 1; }
 }
+
+.dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.dialog::backdrop { background: rgba(23,32,26,.28); }
+.dialog__foot { display: flex; gap: 8px; margin-top: 20px; }
 
 .palette-backdrop {
   position: fixed;
@@ -1162,7 +1178,9 @@ a { color: inherit; text-decoration: none; }
 .empty-state__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
 /* One month (or one list) of the ledger: a ruled head, then its rows. */
-.ledger { padding-bottom: 8px; }
+/* Below 960px of table the entry (who paid) would be squeezed out: scroll instead. */
+.ledger { padding-bottom: 8px; overflow-x: auto; flex-shrink: 0; }
+.ledger > .table { min-width: 960px; }
 .ledger-head {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px;
   padding: 36px var(--gutter) 12px;
@@ -1312,7 +1330,8 @@ a { color: inherit; text-decoration: none; }
    1199  stats strip 2×2
    1099  detail pages (invoice, estimate, receipt, project, client, timer) stack
     899  sidebar becomes an off-canvas drawer; gutter 40 → 20px; tables scroll
-    599  stats strip one column; topbar drops "Jump to…" and truncates names */
+    599  stats strip tighter; topbar drops "Jump to…" and, while a timer runs, the mark and its project name
+    379  topbar drops the mark, and "ernte" while a timer runs */
 
 /* Row tools that only appear on hover: also on keyboard focus, and always on touch. */
 .ledger-sub:focus-within .ledger-sub__action,
@@ -1339,6 +1358,17 @@ a { color: inherit; text-decoration: none; }
 .nav-toggle:focus-visible { outline: 2px solid var(--brand-line); outline-offset: 2px; }
 .nav-backdrop { display: none; }
 .cmdk__icon { display: none; font-size: 16px; }
+
+/* Long lists keep their column heads in view. Only where every list fits without
+   sideways scrolling: a scrolling .table-wrap would trap the sticky heads. */
+@media (min-width: 1280px) {
+  .content > .table-wrap { overflow: visible; }
+  .content > .table-wrap > .table > thead th {
+    position: sticky; top: 0; z-index: 2;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--border-strong);
+  }
+}
 
 @media (max-width: 1199px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1398,24 +1428,31 @@ a { color: inherit; text-decoration: none; }
   .search { min-width: 0; flex: 1 1 180px; }
   /* Tables keep a readable minimum and scroll inside their wrapper. */
   .table-wrap > .table { min-width: 680px; }
-  .ledger { overflow-x: auto; flex-shrink: 0; }
-  .ledger > .table { min-width: 680px; }
   .doc-grid { padding-top: 20px; gap: 24px; }
 }
 
 @media (max-width: 599px) {
-  .stats { grid-template-columns: minmax(0, 1fr); }
-  .stat, .stat:nth-child(odd) { border-right: 0; }
-  .stat:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--border); }
+  /* Still 2×2, so the list below starts within the first screen. */
+  .stat { padding: 12px 12px 14px var(--gutter); }
+  .stat .val { font-size: 20px; }
+  .stat .val .unit { font-size: 12px; margin-left: 4px; }
 
   .topbar { gap: 10px; }
   .cmdk__label, .cmdk .kbd { display: none; }
   .cmdk__icon { display: inline-block; }
-  .running-timer__name { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .running-timer__name { display: none; }
+  .wordmark-gen { height: 16px; }
+  .topbar:has(.timer-stop) .wordmark-gen { display: none; }
   .user-chip { flex: 0 1 auto; min-width: 0; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .page-head { padding-top: 22px; }
   .page-title { gap: 8px 14px; }
+}
+
+/* Smallest phones: the settings link keeps its place, the wordmark gives way. */
+@media (max-width: 379px) {
+  .wordmark-gen { display: none; }
+  .topbar:has(.timer-stop) .wordmark > span:first-of-type { display: none; }
 }
 
 /* Scroll boxes are the containing block for absolutely positioned children (.sr-only labels in

@@ -2,6 +2,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { fmtDate } from '@/formatters/date.js';
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
 
 defineOptions({ layout: AppLayout });
 
@@ -63,6 +64,10 @@ function updatePassword() {
     },
   });
 }
+
+useUnsavedGuard(() => form.isDirty || standing.isDirty || password.isDirty);
+
+function signOut() { router.post('/logout'); }
 </script>
 
 <template>
@@ -75,6 +80,7 @@ function updatePassword() {
     </div>
     <div class="page-actions">
       <Link href="/settings/vat-rates" class="btn">VAT rates</Link>
+      <button type="button" class="btn" @click="signOut">Sign out</button>
     </div>
   </div>
 

@@ -602,6 +602,45 @@ test('POST /invoices/{id}/paid marks a sent invoice paid', function () {
     expect($inv->fresh()->status)->toBe('paid');
 });
 
+test('POST /invoices/{id}/paid takes the payment date, but not a future one', function () {
+    $inv = makeDraft();
+    $inv->update(['status' => 'sent', 'issued_on' => now()->subDays(9), 'due_on' => now()->addDays(21)]);
+
+    $this->post("/invoices/{$inv->id}/paid", ['paid_on' => now()->addDay()->toDateString()])->assertSessionHasErrors('paid_on');
+    expect($inv->fresh()->status)->toBe('sent');
+
+    $day = now()->subDays(3)->toDateString();
+    $this->post("/invoices/{$inv->id}/paid", ['paid_on' => $day])->assertSessionHasNoErrors();
+    expect($inv->fresh()->status)->toBe('paid');
+    expect($inv->fresh()->paid_at->toDateString())->toBe($day);
+});
+
+test('POST /invoices/{id}/reopen puts a paid invoice back to sent', function () {
+    $inv = makeDraft();
+    $inv->update(['status' => 'paid', 'issued_on' => now()->subDay(), 'due_on' => now()->addDays(29), 'paid_at' => now()]);
+
+    $this->post("/invoices/{$inv->id}/reopen")->assertRedirect()->assertSessionHas('success');
+
+    expect($inv->fresh()->status)->toBe('sent');
+    expect($inv->fresh()->paid_at)->toBeNull();
+});
+
+test('an invoice with a linked bank payment is not reopened by hand', function () {
+    $inv = makeDraft();
+    $inv->update(['status' => 'paid', 'paid_at' => now()]);
+    $statement = \App\Models\Statement::create([
+        'source' => 'zkb', 'account_iban' => 'CH9300762011623852957', 'message_id' => 'm', 'statement_ref' => 's',
+        'sequence_number' => 1, 'from_date' => '2026-08-01', 'to_date' => '2026-08-31', 'original_filename' => 'x.xml',
+    ]);
+    \App\Models\StatementLine::create([
+        'statement_id' => $statement->id, 'source' => 'zkb', 'bank_ref' => 'R1', 'entry_index' => 1, 'booked_on' => '2026-08-10',
+        'is_credit' => true, 'amount_rappen' => 100, 'currency' => 'CHF', 'match_state' => 'matched', 'invoice_id' => $inv->id,
+    ]);
+
+    $this->post("/invoices/{$inv->id}/reopen")->assertSessionHas('error');
+    expect($inv->fresh()->status)->toBe('paid');
+});
+
 test('POST /invoices/{id}/void voids and releases entries', function () {
     $inv = makeDraft();
     $this->post("/invoices/{$inv->id}/void")->assertRedirect();

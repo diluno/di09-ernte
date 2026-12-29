@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import VendorMark from '@/Components/VendorMark.vue';
 import { fmtDate } from '@/formatters/date.js';
 import { fmtMoney } from '@/formatters/money.js';
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
 
 defineOptions({ layout: AppLayout });
 
@@ -32,7 +33,9 @@ const isNumbered = computed(() => props.receipt.number_prefix !== null);
 const reading = computed(() => props.receipt.extraction_status === 'pending');
 const filing = computed(() => props.receipt.filing_status === 'pending' || props.receipt.filing_status === 'inbox');
 
-function save() { form.patch(`/receipts/${props.receipt.id}`, { preserveScroll: true }); }
+useUnsavedGuard(form);
+
+function save() { form.patch(`/receipts/${props.receipt.id}`, { preserveScroll: true, onSuccess: () => form.defaults() }); }
 function reread() { router.post(`/receipts/${props.receipt.id}/extract`, {}, { preserveScroll: true }); }
 function notDuplicate() { router.post(`/receipts/${props.receipt.id}/not-duplicate`, {}, { preserveScroll: true }); }
 function refile() { router.post(`/receipts/${props.receipt.id}/file`, {}, { preserveScroll: true }); }

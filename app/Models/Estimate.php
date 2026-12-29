@@ -48,6 +48,12 @@ class Estimate extends Model
     public function events() { return $this->hasMany(EstimateEvent::class); }
     public function convertedInvoice() { return $this->belongsTo(Invoice::class, 'converted_invoice_id'); }
 
+    /** An accepted estimate is the agreement with the client and stays on file. */
+    public function isDeletable(): bool
+    {
+        return $this->status !== 'accepted' && $this->converted_invoice_id === null;
+    }
+
     public function getExpiredAttribute(): bool
     {
         return $this->status === 'sent'

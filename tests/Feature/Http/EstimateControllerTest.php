@@ -306,14 +306,45 @@ test('PATCH is rejected once the estimate is not a draft', function () {
     $this->patch("/estimates/{$est->id}", ['notes' => 'x'])->assertStatus(403);
 });
 
-test('DELETE /estimates/{id} deletes it and cascades its lines (any status)', function () {
+test('DELETE /estimates/{id} deletes it and cascades its lines', function (string $status) {
     $est = makeDraftEstimate();
-    $est->update(['status' => 'accepted', 'decided_at' => now()]);
+    $est->update(['status' => $status]);
 
     $this->delete("/estimates/{$est->id}")->assertRedirect('/estimates');
 
     expect(Estimate::find($est->id))->toBeNull();
     expect(EstimateLine::where('estimate_id', $est->id)->count())->toBe(0);
+})->with(['draft', 'sent', 'declined']);
+
+test('an accepted estimate cannot be deleted', function () {
+    $est = makeDraftEstimate();
+    $est->update(['status' => 'accepted', 'decided_at' => now()]);
+
+    $this->delete("/estimates/{$est->id}")->assertRedirect()->assertSessionHas('error');
+
+    expect(Estimate::find($est->id))->not->toBeNull();
+});
+
+test('POST /estimates/{id}/reopen takes back a decision', function (string $status) {
+    $est = makeDraftEstimate();
+    $est->update(['status' => $status, 'decided_at' => now()]);
+
+    $this->post("/estimates/{$est->id}/reopen")->assertRedirect()->assertSessionHas('success');
+
+    expect($est->fresh()->status)->toBe('sent');
+    expect($est->fresh()->decided_at)->toBeNull();
+    expect($est->events()->where('kind', 'reopened')->count())->toBe(1);
+})->with(['accepted', 'declined']);
+
+test('a draft or an invoiced estimate cannot be reopened', function () {
+    $est = makeDraftEstimate();
+    $this->post("/estimates/{$est->id}/reopen")->assertSessionHas('error');
+    expect($est->fresh()->status)->toBe('draft');
+
+    $est->update(['status' => 'accepted']);
+    $this->post("/estimates/{$est->id}/convert")->assertSessionHas('success');
+    $this->post("/estimates/{$est->id}/reopen")->assertSessionHas('error');
+    expect($est->fresh()->status)->toBe('accepted');
 });
 
 test('POST /estimates/{id}/accept accepts a sent estimate', function () {

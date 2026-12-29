@@ -303,15 +303,38 @@ class InvoiceController extends Controller
         return back()->with('success', "Invoice {$invoice->number} marked as sent.");
     }
 
-    public function markPaid(Invoice $invoice, InvoiceLifecycle $lifecycle): RedirectResponse
+    public function markPaid(Request $request, Invoice $invoice, InvoiceLifecycle $lifecycle): RedirectResponse
     {
+        $data = $request->validate([
+            'paid_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ], ['paid_on.before_or_equal' => 'The payment date cannot be in the future.']);
+
+        // Today keeps the time of day; an earlier day has none.
+        $paidOn = isset($data['paid_on']) ? Carbon::parse($data['paid_on']) : null;
+
         try {
-            $lifecycle->markPaid($invoice);
+            $lifecycle->markPaid($invoice, $paidOn?->isToday() ? null : $paidOn);
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
 
         return back()->with('success', "Invoice {$invoice->number} marked paid.");
+    }
+
+    public function reopen(Invoice $invoice, InvoiceLifecycle $lifecycle): RedirectResponse
+    {
+        // A linked bank payment proves it was paid; that link has to go first.
+        if ($invoice->bankEntries()->where('match_state', 'matched')->exists()) {
+            return back()->with('error', "Invoice {$invoice->number} has a linked bank payment. Undo the match on the Bank page first.");
+        }
+
+        try {
+            $lifecycle->reopen($invoice);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Invoice {$invoice->number} reopened.");
     }
 
     public function void(Invoice $invoice, InvoiceLifecycle $lifecycle): RedirectResponse

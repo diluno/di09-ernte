@@ -32,6 +32,10 @@
       body { zoom: 0.78; background: #ffffff; }
       .page + .page { border-top: 1px dashed #c9c2b3; }
     }
+    /* Narrower frames (phones): step the zoom down so the amounts on the right stay visible. 210mm = 794px. */
+    @for ($w = 618; $w >= 258; $w -= 20)
+    @media screen and (max-width: {{ $w }}px) { body { zoom: {{ round(max($w - 19, 240) / 794, 3) }}; } }
+    @endfor
 
     /* ── Header: logo is the one expressive element; everything else is set small. ── */
     .logo { padding: 12mm 0 0; height: 27mm; }

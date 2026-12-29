@@ -28,7 +28,7 @@ function setFilter(f) {
 let t = null;
 function onSearch() {
   if (t) clearTimeout(t);
-  t = setTimeout(() => router.get('/invoices', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true }), 250);
+  t = setTimeout(() => router.get('/invoices', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true, replace: true }), 250);
 }
 
 function changeChartYear(year) {
@@ -81,7 +81,7 @@ const rowStatus = (inv) => inv.overdue ? 'overdue' : inv.status;
 
   <div class="page-head">
     <div>
-      <div class="crumb">Invoices · FY {{ new Date().getFullYear() }} · {{ plural(counts.all, 'document', 'documents') }}</div>
+      <div class="crumb">Invoices · {{ plural(counts.all, 'invoice', 'invoices') }}</div>
       <h1 class="page-title">Invoices</h1>
     </div>
     <div class="page-actions">
@@ -128,7 +128,7 @@ const rowStatus = (inv) => inv.overdue ? 'overdue' : inv.status;
   />
 
   <div class="filter-row">
-    <button v-for="tab in TABS" :key="tab.id" class="chip" :class="{ 'is-red': tab.red }" :aria-pressed="filter === tab.id" @click="setFilter(tab.id)">
+    <button v-for="tab in TABS" :key="tab.id" class="chip" :class="{ 'is-red': tab.red && tab.count > 0 }" :aria-pressed="filter === tab.id" @click="setFilter(tab.id)">
       {{ tab.label }} <span class="dim">{{ tab.count }}</span>
     </button>
     <label class="search">
@@ -138,16 +138,16 @@ const rowStatus = (inv) => inv.overdue ? 'overdue' : inv.status;
   </div>
 
   <div class="table-wrap">
-    <table class="table table--docs">
+    <table class="table table--docs table--invoices">
       <thead>
         <tr>
           <th class="pad-l" style="width: 130px">No.</th>
           <th>Subject</th>
-          <th style="width: 220px">Client</th>
-          <th class="num is-sorted" style="width: 120px">Issued ↓</th>
-          <th class="num" style="width: 120px">Due</th>
+          <th style="width: 190px">Client</th>
+          <th class="num is-sorted" style="width: 110px">Issued ↓</th>
+          <th class="num" style="width: 110px">Due</th>
           <th class="num" style="width: 80px">Hours</th>
-          <th class="num" style="width: 150px">CHF</th>
+          <th class="num" style="width: 125px">CHF</th>
           <th class="pad-r" style="width: 130px">Status</th>
         </tr>
       </thead>

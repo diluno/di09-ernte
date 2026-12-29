@@ -29,7 +29,7 @@ let searchTimer = null;
 function onSearch() {
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
-    router.get('/projects', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true });
+    router.get('/projects', { filter: filter.value, q: search.value || undefined }, { preserveState: true, preserveScroll: true, replace: true });
   }, 250);
 }
 
