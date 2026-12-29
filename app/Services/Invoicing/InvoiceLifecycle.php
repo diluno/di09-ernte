@@ -175,10 +175,10 @@ class InvoiceLifecycle
         });
     }
 
-    /** paid -> sent: undo of a payment recorded by a statement import or by hand. */
-    public function reopen(Invoice $invoice): void
+    /** paid -> sent: undo of a payment, by removing its bank match or (`$manual`) by hand. */
+    public function reopen(Invoice $invoice, bool $manual = false): void
     {
-        DB::transaction(function () use ($invoice) {
+        DB::transaction(function () use ($invoice, $manual) {
             $this->lock($invoice);
 
             if ($invoice->status !== 'paid') {
@@ -186,7 +186,7 @@ class InvoiceLifecycle
             }
 
             $invoice->update(['status' => 'sent', 'paid_at' => null]);
-            $this->event($invoice, 'reopened');
+            $this->event($invoice, 'reopened', $manual ? ['manual' => true] : null);
         });
     }
 

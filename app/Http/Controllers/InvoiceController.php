@@ -329,7 +329,7 @@ class InvoiceController extends Controller
         }
 
         try {
-            $lifecycle->reopen($invoice);
+            $lifecycle->reopen($invoice, manual: true);
         } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

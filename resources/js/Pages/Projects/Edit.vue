@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ClientPicker from '@/Components/ClientPicker.vue';
 import ActionMenu from '@/Components/ActionMenu.vue';
 import { toRappen } from '@/formatters/money.js';
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
@@ -93,13 +94,11 @@ const clientOptions = computed(() => props.clients.some((c) => c.id === props.pr
       <section class="form-section">
         <h2 class="section-title">Project</h2>
         <div class="form-grid">
-          <label class="field span-2">
-            <span>Client</span>
-            <select v-model="form.client_id" class="select" required :aria-invalid="!!form.errors.client_id">
-              <option v-for="c in clientOptions" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+          <div class="field span-2">
+            <span id="project-client-label">Client</span>
+            <ClientPicker v-model="form.client_id" :options="clientOptions" labelledby="project-client-label" placeholder="Type a client name…" required :invalid="!!form.errors.client_id" />
             <small v-if="form.errors.client_id" class="error">{{ form.errors.client_id }}</small>
-          </label>
+          </div>
           <label class="field">
             <span>Name</span>
             <input v-model="form.name" class="input" required :aria-invalid="!!form.errors.name" />

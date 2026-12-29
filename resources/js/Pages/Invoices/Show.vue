@@ -92,7 +92,6 @@ function destroy() {
 const menuItems = computed(() => {
   const items = [];
   if (isDraft.value) {
-    items.push({ label: 'Edit', href: `/invoices/${props.invoice.number}/edit` });
     items.push({ label: 'Mark as sent', action: markSent });
   }
   if (isSent.value) {
@@ -147,7 +146,7 @@ function eventDetail(e) {
   if (e.kind === 'sent' && e.payload?.manual) return 'marked manually';
   if (e.kind === 'overdue_stamped') return 'due date passed';
   if (e.kind === 'paid' && e.payload?.statement_line_id) return 'from bank statement';
-  if (e.kind === 'reopened') return 'bank match removed';
+  if (e.kind === 'reopened') return e.payload?.manual ? 'by hand' : 'bank match removed';
   return null;
 }
 </script>
@@ -171,6 +170,7 @@ function eventDetail(e) {
 
     <div class="page-actions">
       <a :href="pdf_url" class="btn"><Icon name="download" />PDF</a>
+      <Link v-if="isDraft" :href="`/invoices/${invoice.number}/edit`" class="btn"><Icon name="edit" />Edit</Link>
       <button v-if="isDraft" class="btn primary" :disabled="pending" @click="send">{{ pendingKey === 'send' ? 'Sending…' : 'Send by email' }}</button>
       <button v-else-if="isSent" class="btn primary" :disabled="pending" @click="askPaid"><Icon name="check" />Mark paid</button>
       <ActionMenu v-if="menuItems.length" :items="menuItems" :disabled="pending" />

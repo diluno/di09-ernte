@@ -24,6 +24,7 @@ const props = defineProps({
   inputId: { type: String, default: null },
   invalid: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  required: { type: Boolean, default: false },
   emptyText: { type: String, default: 'No match' },
 });
 
@@ -100,6 +101,13 @@ function move(delta) {
   scrollActiveIntoView();
 }
 
+// Opening selects the chosen name, so typing replaces it.
+function onClick(event) {
+  if (open.value) return;
+  show();
+  event.target.select();
+}
+
 function onInput(event) {
   query.value = event.target.value;
   typed.value = true;
@@ -162,10 +170,12 @@ defineExpose({ focus: () => inputEl.value?.focus() });
       :aria-invalid="invalid ? 'true' : undefined"
       :placeholder="placeholder"
       :disabled="disabled"
+      :required="required"
       :value="query"
       @input="onInput"
       @keydown="onKeydown"
-      @click="open ? null : show()"
+      @focus="$event.target.select()"
+      @click="onClick"
       @blur="onBlur"
     />
     <ul v-show="open" :id="listId" ref="listEl" class="combo__list" role="listbox" @mousedown.prevent :aria-labelledby="labelledby || undefined" :aria-label="labelledby ? undefined : (label || 'Client')">

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { computed, ref, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ClientPicker from '@/Components/ClientPicker.vue';
 import AutoTextarea from '@/Components/AutoTextarea.vue';
 import RecipientPicker from '@/Components/RecipientPicker.vue';
 import EstimateScopeEditor from '@/Components/EstimateScopeEditor.vue';
@@ -151,14 +152,11 @@ const otherErrors = computed(() => Object.entries(form.errors).filter(([k]) => !
               <small v-if="form.errors.title" class="error">{{ form.errors.title }}</small>
               <small v-else class="hint">Shown at the top of the PDF.</small>
             </label>
-            <label class="field">
-              <span>Client</span>
-              <select v-model="clientId" class="select" :aria-invalid="!!form.errors.client_id">
-                <option :value="null" disabled>Select a client…</option>
-                <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
+            <div class="field">
+              <span id="estimate-client-label">Client</span>
+              <ClientPicker v-model="clientId" :options="clients" labelledby="estimate-client-label" placeholder="Type a client name…" :invalid="!!form.errors.client_id" />
               <small v-if="form.errors.client_id" class="error">{{ form.errors.client_id }}</small>
-            </label>
+            </div>
             <label class="field">
               <span>Project (optional)</span>
               <select v-model="projectId" class="select" :disabled="!clientId" :aria-invalid="!!form.errors.project_id">

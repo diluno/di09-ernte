@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ClientPicker from '@/Components/ClientPicker.vue';
 import { toRappen } from '@/formatters/money.js';
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
 
@@ -12,7 +13,7 @@ const props = defineProps({
 });
 
 const form = useForm({
-  client_id: props.client_id ?? '',
+  client_id: props.client_id,
   name: '', code: '', description: '',
   billable: true, budget_hours: null, budget_amount: null, rate: null, // money in CHF
   started_on: '', deadline_on: '',
@@ -50,15 +51,12 @@ function submit() {
       <section class="form-section">
         <h2 class="section-title">Project</h2>
         <div class="form-grid">
-          <label class="field span-2">
-            <span>Client</span>
-            <select v-model="form.client_id" class="select" required :aria-invalid="!!form.errors.client_id">
-              <option value="" disabled>Select a client…</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+          <div class="field span-2">
+            <span id="project-client-label">Client</span>
+            <ClientPicker v-model="form.client_id" :options="clients" labelledby="project-client-label" placeholder="Type a client name…" required :invalid="!!form.errors.client_id" />
             <small v-if="!clients.length" class="hint">No active clients. <Link href="/clients/create" class="link-ink">Create a client</Link> first.</small>
             <small v-if="form.errors.client_id" class="error">{{ form.errors.client_id }}</small>
-          </label>
+          </div>
           <label class="field">
             <span>Name</span>
             <input v-model="form.name" class="input" required :aria-invalid="!!form.errors.name" />

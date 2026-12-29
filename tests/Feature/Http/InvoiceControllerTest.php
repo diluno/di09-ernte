@@ -620,6 +620,7 @@ test('POST /invoices/{id}/reopen puts a paid invoice back to sent', function () 
     $inv->update(['status' => 'paid', 'issued_on' => now()->subDay(), 'due_on' => now()->addDays(29), 'paid_at' => now()]);
 
     $this->post("/invoices/{$inv->id}/reopen")->assertRedirect()->assertSessionHas('success');
+    expect($inv->events()->where('kind', 'reopened')->first()->payload)->toBe(['manual' => true]);
 
     expect($inv->fresh()->status)->toBe('sent');
     expect($inv->fresh()->paid_at)->toBeNull();

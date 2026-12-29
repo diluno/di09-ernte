@@ -70,7 +70,6 @@ function destroy() {
 // ── More-actions menu (rendered by ActionMenu) ──
 // The primary button in the head carries the next step for the status; the rest lives here.
 const menuItems = computed(() => [
-  isDraft.value && { label: 'Edit', href: `/estimates/${props.estimate.number}/edit` },
   isDraft.value && { label: 'Mark as sent', action: markSent },
   isSent.value && { label: 'Decline', action: decline },
   (isAccepted.value || props.estimate.status === 'declined') && !converted.value && { label: 'Reopen…', action: reopen },
@@ -135,6 +134,7 @@ function eventDetail(e) {
     <div class="page-actions">
       <a :href="pdf_url" class="btn"><Icon name="download" />PDF</a>
       <Link v-if="converted" :href="`/invoices/${converted.number}`" class="btn">Invoice #{{ converted.number }} →</Link>
+      <Link v-if="isDraft" :href="`/estimates/${estimate.number}/edit`" class="btn"><Icon name="edit" />Edit</Link>
       <button v-if="isDraft" class="btn primary" :disabled="pending" @click="send">{{ pendingKey === 'send' ? 'Sending…' : 'Send by email' }}</button>
       <button v-else-if="isSent" class="btn primary" :disabled="pending" @click="accept"><Icon name="check" />{{ pendingKey === 'accept' ? 'Saving…' : 'Accept' }}</button>
       <button v-else-if="isAccepted && !converted" class="btn primary" :disabled="pending" @click="convert">{{ pendingKey === 'convert' ? 'Converting…' : 'Convert to invoice' }}</button>

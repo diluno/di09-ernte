@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ClientPicker from '@/Components/ClientPicker.vue';
 import Icon from '@/Components/Icon.vue';
 import ActionMenu from '@/Components/ActionMenu.vue';
 import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
@@ -134,14 +135,11 @@ const clientName = computed(() => props.clients.find((c) => c.id === form.client
     <div class="document-form">
       <div class="document-fields">
         <div class="form-grid">
-          <label class="field">
-            <span>Client</span>
-            <select v-model="form.client_id" class="select" required :aria-invalid="!!form.errors.client_id">
-              <option :value="null" disabled>Choose a client…</option>
-              <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
-            </select>
+          <div class="field">
+            <span id="document-client-label">Client</span>
+            <ClientPicker v-model="form.client_id" :options="clients" labelledby="document-client-label" placeholder="Type a client name…" required :invalid="!!form.errors.client_id" />
             <small v-if="form.errors.client_id" class="error">{{ form.errors.client_id }}</small>
-          </label>
+          </div>
           <label class="field">
             <span>Project <span class="dim">optional</span></span>
             <select v-model="form.project_id" class="select" :disabled="!form.client_id" :aria-invalid="!!form.errors.project_id">
