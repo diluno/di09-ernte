@@ -12,7 +12,7 @@ const props = defineProps({
   last: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['move']);   // -1 = up, 1 = down
+const emit = defineEmits(['move', 'start']);   // move: -1 = up, 1 = down
 
 const hasBudget = computed(() => props.task.budget_hours > 0);
 const pct = computed(() => hasBudget.value
@@ -51,6 +51,7 @@ function destroy() {
 }
 
 const menuItems = computed(() => [
+  !props.task.done && { label: 'Start timer', action: () => emit('start') },
   { label: 'Edit', action: edit },
   { label: 'Move up', action: () => emit('move', -1), disabled: props.first },
   { label: 'Move down', action: () => emit('move', 1), disabled: props.last },

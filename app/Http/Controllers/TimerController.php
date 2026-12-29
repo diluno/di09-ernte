@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StartTimerRequest;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TimeEntry;
 use App\Services\Timer\TimerService;
 use App\Support\TimerToday;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,13 @@ class TimerController extends Controller
             );
         }
 
-        return Inertia::render('Timer/Today', TimerToday::payload($request->user(), $date));
+        $payload = TimerToday::payload($request->user(), $date);
+        $projectIds = [
+            ...array_column($payload['by_project'], 'project_id'),
+            ...TimeEntry::running()->where('user_id', $request->user()->id)->pluck('project_id'),
+        ];
+
+        return Inertia::render('Timer/Today', $payload + ['tasks' => TimerToday::tasks($projectIds)]);
     }
 
     public function start(StartTimerRequest $request): RedirectResponse

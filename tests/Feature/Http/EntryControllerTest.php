@@ -234,3 +234,27 @@ test('PATCH /entries/{id} as JSON refuses an entry on an issued invoice', functi
     $this->patchJson("/entries/{$entry->id}", ['description' => 'changed'])->assertConflict();
     expect($entry->fresh()->description)->toBe('billed');
 });
+
+test('PATCH /entries/{id} takes a task of the entry\'s own project only', function () {
+    $entry = TimeEntry::factory()->create(['user_id' => $this->user->id, 'project_id' => $this->project->id]);
+    $own = Task::create(['project_id' => $this->project->id, 'name' => 'own', 'sort_order' => 0]);
+    $foreign = Task::create(['project_id' => Project::factory()->create()->id, 'name' => 'foreign', 'sort_order' => 0]);
+
+    $this->patchJson("/entries/{$entry->id}", ['task_id' => $foreign->id])->assertJsonValidationErrors('task_id');
+    $this->patchJson("/entries/{$entry->id}", ['task_id' => $own->id])->assertNoContent();
+    expect($entry->fresh()->task_id)->toBe($own->id);
+
+    $this->patchJson("/entries/{$entry->id}", ['task_id' => null])->assertNoContent();
+    expect($entry->fresh()->task_id)->toBeNull();
+});
+
+test('an entry without a description is billed under its task\'s name', function () {
+    $task = Task::create(['project_id' => $this->project->id, 'name' => 'Redesign', 'sort_order' => 0]);
+    $entry = TimeEntry::factory()->create([
+        'user_id' => $this->user->id, 'project_id' => $this->project->id, 'task_id' => $task->id, 'description' => '',
+    ]);
+
+    expect($entry->invoiceLabel())->toBe('Redesign');
+    $entry->update(['description' => 'Header']);
+    expect($entry->invoiceLabel())->toBe('Header');
+});

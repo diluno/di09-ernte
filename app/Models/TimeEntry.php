@@ -49,7 +49,7 @@ class TimeEntry extends Model
 
     /**
      * What the entry is called on an invoice line: its description, or — when
-     * it has none — its task reference, or the day it was tracked.
+     * it has none — its task's name, or the day it was tracked.
      */
     public function invoiceLabel(): string
     {
@@ -57,9 +57,7 @@ class TimeEntry extends Model
             return $this->description;
         }
 
-        return $this->task_id
-            ? 'Task #'.$this->task_id
-            : $this->started_at->format('d.m.Y');
+        return $this->task?->name ?? $this->started_at->format('d.m.Y');
     }
 
     public function getRunningAttribute(): bool

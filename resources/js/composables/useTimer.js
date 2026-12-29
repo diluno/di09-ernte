@@ -6,30 +6,31 @@ import { router, usePage } from '@inertiajs/vue3';
 // discard in flight disables the controls everywhere.
 const pending = ref(false);
 
-// A description saved from the hero, shown until the server sends the running entry again.
-const saved = shallowRef(null);   // { entry, text }
-const saveFailed = ref(false);
+// Changes made in the hero, shown until the server sends the running entry again.
+const changed = shallowRef(null);   // { entry, fields }
+const failedId = ref(null);         // the entry whose last save failed
+let unsent = { id: null, data: {} };
 let saving = Promise.resolve();
 
 /**
- * Resolves once every description on its way has reached the server. Anything that
- * stops or replaces the running timer waits for it, so the page it gets back
- * already carries the text.
+ * Resolves once every change on its way has reached the server. Anything that stops
+ * or replaces the running timer waits for it, so the page it gets back already
+ * carries the change.
  */
-export function descriptionSaved() {
+export function timerSaved() {
   return saving;
 }
 
 /** Start a timer (the server stops the running one). */
 export async function startTimer(projectId, options = {}) {
-  await descriptionSaved();
+  await timerSaved();
   router.post('/timer/start', { project_id: projectId }, { preserveScroll: true, ...options });
 }
 
 async function post(url) {
   if (pending.value) return;
   pending.value = true;
-  await descriptionSaved();
+  await timerSaved();
   router.post(url, {}, {
     preserveScroll: true,
     onFinish: () => { pending.value = false; },
@@ -52,8 +53,8 @@ export function useTimer() {
 
   const running = computed(() => {
     const entry = page.props.running_entry || null;
-    return entry && saved.value?.entry === toRaw(entry)
-      ? { ...entry, description: saved.value.text }
+    return entry && changed.value?.entry === toRaw(entry)
+      ? { ...entry, ...changed.value.fields }
       : entry;
   });
 
@@ -63,15 +64,41 @@ export function useTimer() {
     return Math.max(0, Math.floor((tick.value - started) / 1000));
   });
 
-  // Saved by entry id, so a late request can never land on the next timer.
+  const saveFailed = computed(() => !!running.value && failedId.value === running.value.id);
+
+  // `data` goes to the server, `fields` is the same change as the page shows it. Saved by
+  // entry id, so a late request can never land on the next timer; what failed is sent
+  // again with the next change.
+  function save(data, fields) {
+    const { id } = running.value;
+    const entry = toRaw(page.props.running_entry);
+    changed.value = { entry, fields: { ...(changed.value?.entry === entry ? changed.value.fields : {}), ...fields } };
+    if (unsent.id !== id) unsent = { id, data: {} };
+    const batch = unsent.data;
+    Object.assign(batch, data);
+    saving = saving.then(async () => {
+      const body = { ...batch };
+      if (!Object.keys(body).length) return;
+      try {
+        await axios.patch(`/entries/${id}`, body);
+        for (const key of Object.keys(body)) if (batch[key] === body[key]) delete batch[key];
+        if (failedId.value === id) failedId.value = null;
+      } catch {
+        failedId.value = id;
+      }
+    });
+  }
+
   function saveDescription(text) {
     if (!running.value) return;
     if (text === (running.value.description ?? '') && !saveFailed.value) return;
-    const { id } = running.value;
-    saved.value = { entry: toRaw(page.props.running_entry), text };
-    saving = saving
-      .then(() => axios.patch(`/entries/${id}`, { description: text }))
-      .then(() => { saveFailed.value = false; }, () => { saveFailed.value = true; });
+    save({ description: text }, { description: text });
+  }
+
+  /** `task` is { id, name } or null. */
+  function saveTask(task) {
+    if (!running.value) return;
+    save({ task_id: task?.id ?? null }, { task: task ? { id: task.id, name: task.name } : null });
   }
 
   function stop() { post('/timer/stop'); }
@@ -81,5 +108,5 @@ export function useTimer() {
     post('/timer/discard');
   }
 
-  return { running, elapsedSeconds, stop, discard, pending, saveDescription, saveFailed };
+  return { running, elapsedSeconds, stop, discard, pending, saveDescription, saveTask, saveFailed };
 }

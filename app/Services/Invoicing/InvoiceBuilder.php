@@ -45,7 +45,7 @@ class InvoiceBuilder
     public function unbilledEntries(Client $client, ?Project $project, Carbon $start, Carbon $end): Collection
     {
         return $this->billableEntries($client)
-            ->with(['project:id,name,code,rate_rappen'])
+            ->with(['project:id,name,code,rate_rappen', 'task:id,name'])
             ->whereBetween('started_at', [$start, $end])
             ->when($project, fn ($q) => $q->where('project_id', $project->id))
             ->orderBy('started_at')

@@ -3,12 +3,30 @@
 namespace App\Support;
 
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\TimeEntry;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
 class TimerToday
 {
+    /**
+     * Tasks to pick from on the timer page: those of every active project, plus those of
+     * the projects in $projectIds (the day's entries and the running timer may sit on an
+     * archived one). Done tasks are included and flagged, so an entry keeps showing its own.
+     */
+    public static function tasks(array $projectIds = []): array
+    {
+        return Task::query()
+            ->where(fn ($q) => $q
+                ->whereIn('project_id', Project::active()->select('id'))
+                ->orWhereIn('project_id', $projectIds))
+            ->orderBy('sort_order')->orderBy('id')
+            ->get(['id', 'project_id', 'name', 'done'])
+            ->map(fn (Task $t) => $t->only('id', 'project_id', 'name', 'done'))
+            ->all();
+    }
+
     public static function payload(User $user, ?Carbon $date = null): array
     {
         $start = ($date ?? Carbon::today())->copy()->startOfDay();
@@ -36,6 +54,7 @@ class TimerToday
             return [
                 'id' => $e->id,
                 'description' => $e->description,
+                'task_id' => $e->task_id,
                 'task_name' => $e->task?->name,
                 'started_at' => $e->started_at->toIso8601String(),
                 'ended_at' => $e->ended_at?->toIso8601String(),

@@ -63,8 +63,8 @@ function togglePin() {
   act('post', `/projects/${props.project.code}/${props.project.is_pinned ? 'unpin' : 'pin'}`, {}, { key: 'pin' });
 }
 
-function startTimer() {
-  act('post', '/timer/start', { project_id: props.project.id }, {
+function startTimer(taskId = null) {
+  act('post', '/timer/start', { project_id: props.project.id, task_id: taskId }, {
     key: 'timer',
     onSuccess: () => router.visit('/timer'),
   });
@@ -151,7 +151,7 @@ const statusMeta = computed(() => {
         :disabled="pending"
         @click="togglePin"
       ><Icon name="star" /></button>
-      <button type="button" class="btn" :disabled="pending" @click="startTimer">
+      <button type="button" class="btn" :disabled="pending" @click="startTimer()">
         <Icon name="play" />{{ pendingKey === 'timer' ? 'Starting…' : 'Start timer' }}
       </button>
       <Link :href="`/invoices/new?client=${project.client.id}&project=${project.id}`" class="btn primary">+ Invoice</Link>
@@ -191,6 +191,7 @@ const statusMeta = computed(() => {
             v-for="(t, i) in tasks" :key="t.id" :task="t"
             :first="i === 0" :last="i === tasks.length - 1"
             @move="moveTask(i, $event)"
+            @start="startTimer(t.id)"
           />
           <div v-if="tasks.length === 0 && !showAddTask" class="section-empty">No tasks yet.</div>
         </div>

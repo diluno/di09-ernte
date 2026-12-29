@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { descriptionSaved } from '@/composables/useTimer.js';
+import { timerSaved } from '@/composables/useTimer.js';
 
 // Elements that own their keystrokes: form controls, anything activatable with
 // space/enter, and everything inside a dialog or menu.
@@ -71,7 +71,7 @@ export function useKeyboardShortcuts({ openCommandPalette, openProjectPalette })
     if (event.key === ' ' && window.location.pathname === '/timer') {
       event.preventDefault();
       if (page.props.running_entry) {
-        descriptionSaved().then(() => router.post('/timer/stop', {}, { preserveScroll: true }));
+        timerSaved().then(() => router.post('/timer/stop', {}, { preserveScroll: true }));
       } else {
         openProjectPalette();
       }

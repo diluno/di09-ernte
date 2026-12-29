@@ -20,6 +20,7 @@ const props = defineProps({
   by_project:  { type: Array,  required: true },
   quick_start: { type: Array,  required: true },
   projects:    { type: Array,  default: () => [] },
+  tasks:       { type: Array,  default: () => [] },
   date:        { type: String, required: true },  // 'YYYY-MM-DD' — the day being viewed
   is_today:    { type: Boolean, default: true },
 });
@@ -44,10 +45,10 @@ function goToday() {
   goToDate(todayIso());
 }
 
-// The running row follows the description typed in the hero.
+// The running row follows what is typed and picked in the hero.
 const { running } = useTimer();
 const rows = computed(() => props.entries.map((e) => (
-  e.id === running.value?.id ? { ...e, description: running.value.description } : e
+  e.id === running.value?.id ? { ...e, description: running.value.description, task_name: running.value.task?.name ?? null } : e
 )));
 
 const totalShare = (sec) => props.totals.total_seconds ? (sec / props.totals.total_seconds) * 100 : 0;
@@ -125,6 +126,7 @@ function closeManual() {
         <TimeEntryForm
           :key="editing ? `edit-${editing.id}` : 'new'"
           :projects="projects"
+          :tasks="tasks"
           :date="date"
           :entry="editing"
           @saved="closeManual"
@@ -132,7 +134,7 @@ function closeManual() {
         />
       </div>
 
-      <TimerHero v-if="is_today" :quiet="showManual" />
+      <TimerHero v-if="is_today" :tasks="tasks" :quiet="showManual" />
 
       <section>
         <h2 class="section-title">{{ is_today ? "Today's entries" : 'Entries' }} · {{ entries.length }}</h2>

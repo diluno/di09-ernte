@@ -5,12 +5,13 @@ import { fmtMoney } from '@/formatters/money.js';
 import { fmtTime } from '@/formatters/date.js';
 import { fmtClock } from '@/formatters/duration.js';
 
-defineProps({
+const props = defineProps({
+  tasks: { type: Array, default: () => [] },
   // Another primary action is on screen (the entry form): Stop drops to a secondary button.
   quiet: { type: Boolean, default: false },
 });
 
-const { running, elapsedSeconds, stop, discard, pending, saveDescription, saveFailed } = useTimer();
+const { running, elapsedSeconds, stop, discard, pending, saveDescription, saveTask, saveFailed } = useTimer();
 
 const earnings = computed(() => {
   if (!running.value) return 0;
@@ -22,6 +23,14 @@ const startedAtLocal = computed(() => {
   if (!running.value) return '';
   return fmtTime(running.value.started_at);
 });
+
+// The project's open tasks, plus the chosen one if it is done by now.
+const taskOptions = computed(() => props.tasks.filter((t) => (
+  t.project_id === running.value?.project.id && (!t.done || t.id === running.value?.task?.id)
+)));
+function pickTask(event) {
+  saveTask(props.tasks.find((t) => t.id === Number(event.target.value)) ?? null);
+}
 
 // What the time is for: saved shortly after typing stops, and at once on Enter or leaving the field.
 const description = ref(running.value?.description ?? '');
@@ -62,12 +71,16 @@ watch(() => running.value?.id, (id) => {
       maxlength="500"
       autocomplete="off"
       aria-label="Description"
-      :placeholder="running.task?.name || 'What are you working on?'"
+      placeholder="What are you working on?"
       @input="onInput"
       @blur="save"
       @keydown.enter.prevent="$event.target.blur()"
     />
-    <p v-if="saveFailed" class="error" role="alert">The description could not be saved. Change it or press Enter in the field to try again.</p>
+    <select v-if="taskOptions.length" class="select timer-hero__task" aria-label="Task" :value="running.task?.id ?? ''" @change="pickTask">
+      <option value="">No task</option>
+      <option v-for="t in taskOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
+    </select>
+    <p v-if="saveFailed" class="error" role="alert">Your last change could not be saved. Press Enter in the description to try again.</p>
 
     <div class="timer-display" role="timer" aria-live="off">
       {{ fmtClock(elapsedSeconds) }}<span class="ms">:{{ String(elapsedSeconds % 60).padStart(2, '0') }}</span>

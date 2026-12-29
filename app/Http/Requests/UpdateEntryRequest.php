@@ -31,10 +31,9 @@ class UpdateEntryRequest extends FormRequest
 
     public function rules(): array
     {
-        $taskExists = Rule::exists('tasks', 'id');
-        if ($this->filled('project_id')) {
-            $taskExists = $taskExists->where(fn ($q) => $q->where('project_id', $this->integer('project_id')));
-        }
+        // The task must belong to the project the entry ends up on.
+        $projectId = $this->filled('project_id') ? $this->integer('project_id') : $this->route('entry')->project_id;
+        $taskExists = Rule::exists('tasks', 'id')->where(fn ($q) => $q->where('project_id', $projectId));
 
         return [
             'project_id' => 'sometimes|exists:projects,id',

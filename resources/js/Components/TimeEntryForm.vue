@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { parseDate, toIsoDate } from '@/formatters/date.js';
 import { parseDuration, minutesToInput } from '@/formatters/duration.js';
@@ -9,6 +9,7 @@ import { useUnsavedGuard } from '@/composables/useUnsavedGuard.js';
 // page. The page re-mounts it (keyed by the entry) for each entry it edits.
 const props = defineProps({
   projects: { type: Array, default: () => [] },
+  tasks: { type: Array, default: () => [] },   // of all those projects
   date: { type: String, required: true },   // the viewed day: default date for a new entry
   entry: { type: Object, default: null },   // the entry being edited, or null for a new one
 });
@@ -16,15 +17,22 @@ const props = defineProps({
 const emit = defineEmits(['saved', 'cancel']);
 
 const editingId = props.entry?.id ?? null;
-const originalProjectId = props.entry?.project.id ?? null;
 const originalStartedAt = props.entry?.started_at ?? null;
 
 const form = useForm({
   project_id: props.entry?.project.id ?? '',
+  task_id: props.entry?.task_id ?? '',
   description: props.entry?.description || '',
   date: props.entry ? toIsoDate(props.entry.started_at) : props.date,
   billable: props.entry ? props.entry.billable : true,
 });
+
+// The project's open tasks, plus the entry's own if it is done by now.
+const taskOptions = computed(() => props.tasks.filter((t) => (
+  t.project_id === form.project_id && (!t.done || t.id === props.entry?.task_id)
+)));
+watch(() => form.project_id, () => { form.task_id = ''; });
+
 const durationText = ref(props.entry ? minutesToInput(Math.round(props.entry.duration_seconds / 60)) : '1:00');
 
 const initialDuration = durationText.value;
@@ -35,7 +43,7 @@ const durationPreview = computed(() =>
   durationMinutes.value ? `= ${minutesToInput(durationMinutes.value)} h` : 'e.g. 1:30, 90m, 1.5');
 
 // Errors shown under a field; anything else (e.g. the "billed on invoice" refusal) goes in the footer.
-const FIELD_ERRORS = ['project_id', 'description', 'started_at', 'duration', 'ended_at'];
+const FIELD_ERRORS = ['project_id', 'task_id', 'description', 'started_at', 'duration', 'ended_at'];
 const otherErrors = computed(() => Object.entries(form.errors)
   .filter(([key]) => !FIELD_ERRORS.includes(key))
   .map(([, message]) => message));
@@ -64,17 +72,14 @@ function submit() {
     const end = new Date(start.getTime() + mins * 60000);
 
     // UTC instants; StoreEntryRequest converts them to Zurich wall-clock.
-    const payload = {
+    return {
       project_id: data.project_id,
+      task_id: data.task_id || null,
       description: data.description,
       billable: data.billable,
       started_at: start.toISOString(),
       ended_at: end.toISOString(),
     };
-    if (editingId && data.project_id !== originalProjectId) {
-      payload.task_id = null;
-    }
-    return payload;
   });
 
   const opts = {
@@ -114,7 +119,15 @@ function cancel() {
         </select>
         <small v-if="form.errors.project_id" class="error">{{ form.errors.project_id }}</small>
       </label>
-      <label class="field">
+      <label v-if="taskOptions.length" class="field">
+        <span>Task</span>
+        <select v-model="form.task_id" class="select" :aria-invalid="!!form.errors.task_id">
+          <option value="">No task</option>
+          <option v-for="t in taskOptions" :key="t.id" :value="t.id">{{ t.name }}</option>
+        </select>
+        <small v-if="form.errors.task_id" class="error">{{ form.errors.task_id }}</small>
+      </label>
+      <label class="field" :class="{ 'span-all': taskOptions.length }">
         <span>Description</span>
         <input v-model="form.description" placeholder="What did you work on?" class="input" :aria-invalid="!!form.errors.description" />
         <small v-if="form.errors.description" class="error">{{ form.errors.description }}</small>

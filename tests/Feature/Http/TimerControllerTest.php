@@ -236,3 +236,19 @@ test('POST /timer/start with task_id requires the task to belong to the project'
         'task_id' => $task->id,
     ])->assertSessionHasErrors('task_id');
 });
+
+test('GET /timer offers the tasks of active projects and of the day\'s projects', function () {
+    $archived = Project::factory()->create(['status' => 'archived']);
+    $used = Project::factory()->create(['status' => 'archived']);
+    foreach ([[$this->project, 'open'], [$archived, 'hidden'], [$used, 'used']] as [$project, $name]) {
+        Task::create(['project_id' => $project->id, 'name' => $name, 'sort_order' => 0]);
+    }
+    TimeEntry::create([
+        'user_id' => $this->user->id, 'project_id' => $used->id, 'description' => '', 'billable' => true,
+        'started_at' => today()->setHour(9), 'ended_at' => today()->setHour(10),
+    ]);
+
+    $this->get('/timer')->assertInertia(fn (Assert $page) => $page
+        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('name')->sort()->values()->all() === ['open', 'used'])
+        ->etc());
+});
