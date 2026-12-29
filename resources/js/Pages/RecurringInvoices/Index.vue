@@ -51,7 +51,6 @@ function itemsFor(s) {
   ];
 }
 
-function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
 
 // Stat tile: "09 Nov" in the 40px value, the year (when not this year) in the foot.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -70,8 +69,7 @@ function otherYear(iso) {
 
   <div class="page-head">
     <div>
-      <div class="crumb">Recurring · {{ plural(schedules.length, 'schedule', 'schedules') }}</div>
-      <h1 class="page-title">Recurring invoices</h1>
+      <h1 class="page-title">Recurring invoices <span class="meta">{{ schedules.length }}</span></h1>
     </div>
     <div class="page-actions">
       <Link href="/recurring-invoices/new" class="btn primary">+ New schedule</Link>

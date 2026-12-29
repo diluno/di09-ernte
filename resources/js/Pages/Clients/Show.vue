@@ -94,7 +94,7 @@ function projectStatus(p) {
           <span class="proj-glyph proj-glyph--title" :class="glyphClass(client.id)" aria-hidden="true">{{ client.short_code[0] }}</span>
           <span>{{ client.name }}</span>
         </span>
-        <span class="meta">{{ client.archived ? '● archived' : `● ${plural(stats.active_projects, 'active project', 'active projects')}` }}</span>
+        <span class="meta">{{ client.archived ? 'archived' : `${plural(stats.active_projects, 'active project', 'active projects')}` }}</span>
       </h1>
     </div>
     <div class="page-actions">

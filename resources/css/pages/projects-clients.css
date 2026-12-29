@@ -22,7 +22,7 @@
 /* Title glyph sits on the title's centre line. */
 .title-with-glyph { display: inline-flex; align-items: center; gap: 16px; min-width: 0; }
 .title-with-glyph > span:last-child { min-width: 0; }
-.proj-glyph--title { width: 28px; height: 28px; font-size: 14px; }
+.proj-glyph--title { width: 36px; height: 36px; font-size: 18px; }
 
 /* Pin: a quiet icon toggle, never a second primary. Pressed = tinted with an ink star. */
 .pin-toggle .ico { font-size: 14px; color: var(--ink-3); }
@@ -32,7 +32,7 @@
 .pin-toggle:disabled .ico { color: inherit; }
 
 .detail-section + .detail-section { margin-top: 40px; }
-.section-title .count { margin-left: 8px; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ink-3); }
+.section-title .count { margin-left: 6px; font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ink-3); }
 .section-empty { padding: 12px 0; font-size: var(--fs-sm); color: var(--ink-3); }
 
 /* Data tables inside .detail-main: bleed by the cell padding so the text lines up
@@ -71,11 +71,6 @@
 .task-num { font-size: 13px; color: var(--ink); white-space: nowrap; }
 .task-pct { color: var(--ink-3); }
 .task-pct.over { color: var(--red); }
-.task-bar { height: 4px; background: var(--border); }
-.task-bar.is-empty { background: transparent; }
-.task-bar-fill { background: var(--ink); }
-.task-bar-fill.warn { background: var(--amber-fill); }
-.task-bar-fill.over { background: var(--red); }
 /* Where the main column is under about 520px. Not a container query: that would
    catch the fixed position of the row's menu in some browsers. */
 @media (max-width: 599px), (min-width: 1100px) and (max-width: 1180px) {
@@ -107,7 +102,6 @@
 .budget-cell { width: 100%; max-width: 240px; }
 .budget-cell .label > span:first-child { color: var(--ink-2); }
 .budget-cell .label .of { color: var(--ink-3); }
-.budget-bar { height: 6px; }
 
 /* ─────────────────────── Heatmap ─────────────────────── */
 .heatmap { margin: 0; }

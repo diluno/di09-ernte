@@ -16,5 +16,5 @@ const { running, elapsedSeconds, stop, pending } = useTimer();
     </Link>
     <button type="button" class="timer-stop" title="Stop timer" aria-label="Stop timer" :disabled="pending" @click="stop" />
   </div>
-  <Link v-else href="/timer" class="running-timer idle" title="No timer running">idle</Link>
+  <Link v-else href="/timer" class="running-timer idle" title="No timer running">Start timer</Link>
 </template>

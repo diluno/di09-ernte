@@ -1,24 +1,27 @@
-/* White sheet, black type. --brand is the app's own colour (primary button, focus,
-   active marks); the state colours are separate and never change with it:
+/* White sheet, black type and black rules in a warm grey frame (topbar, sidebar).
+   One accent, a soft aqua, marks the running clock. Actions and marks are black. The state colours are separate:
    green = in (paid, running), amber = waiting (sent/open), red = late or destructive. */
 :root {
   --paper: #ffffff;
-  --paper-2: #f0f3ee;   /* hover, pressed, quiet fills */
-  --paper-3: #f7f8f5;   /* shell (topbar, sidebar), settled rows */
+  --paper-2: #f5f3f1;   /* hover, pressed, quiet fills */
+  --paper-3: #faf9f8;   /* row hover, quiet heads */
   --sheet: #ffffff;
-  --ink: #17201a;
-  --ink-2: #47514a;
-  --ink-3: #66706a;     /* 5.0:1 on white, 4.6:1 on --paper-3 */
-  --ink-hover: #2c3830;
-  --border: #e4e7e1;
-  --border-strong: #c6ccc4;
-  --rule: var(--border); /* structural lines are as quiet as row lines */
+  --ink: #0a0a0a;
+  --ink-2: #3f3b38;
+  --ink-3: #6b6560;     /* 5.8:1 on white */
+  --ink-hover: #333033;
+  --border: #dedad6;
+  --border-strong: #a39d98;
+  --rule: var(--ink);   /* structural lines: head, strips, section titles, table heads */
 
-  --brand: #1c6b45;        /* fills */
-  --brand-hover: #155537;
+  --shell: #ece8e4;        /* the frame; also hover on outlined buttons and tabs */
+  --accent: #a9e3e6;       /* the clock is running; also hover on a black button */
+
+  --brand: #0a0a0a;        /* fills */
+  --brand-hover: var(--accent);
   --brand-ink: #ffffff;    /* text on a brand fill */
-  --brand-line: #1c6b45;   /* outlines, underlines, icons: must read on white */
-  --brand-bg: #e7f2eb;     /* focus halo, soft fills */
+  --brand-line: #0a0a0a;   /* outlines, underlines, icons: must read on white */
+  --brand-bg: #c4ecee;     /* focus halo, soft fills */
 
   --green: #1c6b45;
   --green-bg: #e7f2eb;
@@ -28,16 +31,18 @@
   --red: #c4321f;
   --red-bg: #fbeae7;
 
-  /* Controls are rounded, structure (tables, panes, rules) is square. */
-  --radius: 6px;
-  --radius-lg: 10px;
-  --shadow-pop: 0 1px 2px rgba(23,32,26,.06), 0 12px 32px rgba(23,32,26,.12);
+  /* Buttons, tabs and menu entries are pills like the stretched letters of the mark,
+     fields are rounded, structure (tables, panes, rules) is square. */
+  --radius-pill: 999px;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow-pop: 0 1px 2px rgba(10,10,10,.06), 0 12px 32px rgba(10,10,10,.12);
 
   /* Page gutter (20px below 900px, see base.css) and shell metrics. */
   --gutter: 40px;
-  --topbar-h: 52px;
+  --topbar-h: 56px;
 
-  --row-h: 44px;
+  --row-h: 46px;
   --pad-y: 10px;
   --pad-x: 12px;
 
@@ -45,9 +50,9 @@
   --fs-sm: 13px;
   --fs-md: 14px;
   --fs-lg: 15px;
-  --fs-xl: 30px;
-  --fs-stat: 26px;
-  --fs-week: 24px;
+  --fs-xl: 44px;
+  --fs-stat: 32px;
+  --fs-week: 30px;
 
   /* One family. Beausite has tabular figures, so numbers align without a mono face;
      --font-mono is only for keys and code. */

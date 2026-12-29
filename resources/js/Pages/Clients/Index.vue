@@ -61,8 +61,7 @@ function itemsFor(c) {
 
   <div class="page-head">
     <div>
-      <div class="crumb">Clients · {{ stats.active }} active · {{ plural(clients.length, 'account', 'accounts') }}</div>
-      <h1 class="page-title">Clients</h1>
+      <h1 class="page-title">Clients <span class="meta">{{ stats.active }} active</span></h1>
     </div>
     <div class="page-actions">
       <Link href="/clients/create" class="btn primary">+ New client</Link>

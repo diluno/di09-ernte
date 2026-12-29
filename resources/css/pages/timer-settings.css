@@ -3,16 +3,17 @@
 /* ─────────────────────── Timer page ─────────────────────── */
 /* Page head: the crumb carries the day and its total, and may wrap on a phone. */
 .timer-crumb { flex-wrap: wrap; row-gap: 2px; }
+.timer-crumb + .page-title { font-size: clamp(30px, calc(1.6vw + 21px), var(--fs-xl)); letter-spacing: -0.03em; }
 
 /* Day navigation in .page-actions: ‹ [date] › as one joined control. */
 .day-nav { display: inline-flex; align-items: stretch; }
 .day-nav .btn.icon { min-height: 38px; font-size: 14px; }
-.day-nav .btn.icon:first-child { border-right: 0; border-radius: var(--radius) 0 0 var(--radius); }
-.day-nav .btn.icon:last-child { border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+.day-nav .btn.icon:first-child { border-right: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.day-nav .btn.icon:last-child { border-left: 0; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
 .day-nav__date {
   width: auto;
   min-height: 0;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--ink);
   background: var(--paper);
   padding: 0 10px;
   border-radius: 0;
@@ -43,7 +44,7 @@
 }
 .timer-quick:hover { background: var(--paper-2); }
 .timer-quick:focus-visible { outline: 2px solid var(--brand-line); outline-offset: -1px; }
-.timer-quick .proj-glyph { width: 16px; height: 16px; font-size: 9px; }
+.timer-quick .proj-glyph { width: 18px; height: 18px; font-size: 9px; }
 .timer-quick__go { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-3); }
 .timer-quick:hover .timer-quick__go { color: var(--ink); }
 .timer-side .side-row .kbd { align-self: center; font-size: 11px; }
@@ -54,16 +55,19 @@
 .timer-form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
 .timer-form__foot .error { flex-basis: 100%; font-size: var(--fs-sm); }
 
-/* Running timer: green while the clock is on. */
-.timer-hero { border: 1px solid var(--green); border-radius: var(--radius-lg); background: var(--green-bg); padding: clamp(20px, 3vw, 28px); }
+/* Running timer: the accent. */
+.timer-hero { border-radius: 28px; background: var(--accent); padding: clamp(20px, 3vw, 32px); --ink-2: var(--ink); --ink-3: #3d5557; --border-strong: var(--ink); }
+.timer-hero .btn.primary:hover { background: #fff; }
+.timer-hero .btn.ghost:hover { background: rgba(10,10,10,.1); }
+.timer-hero .error { color: var(--ink); font-weight: 600; }
 .timer-hero__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
 .timer-hero__label {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--green);
+  color: var(--ink);
 }
-.timer-hero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
+.timer-hero__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: 0 0 auto; }
 .timer-hero__since { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); }
 /* Reads as text until it is pointed at or edited. */
 .timer-hero__desc {
@@ -71,23 +75,39 @@
   margin-top: 10px; padding: 6px 0;
   border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0;
   background: transparent;
-  font-size: var(--fs-lg); color: var(--ink);
+  font-size: 22px; letter-spacing: -0.015em; color: var(--ink);
   text-overflow: ellipsis;
 }
 .timer-hero__desc::placeholder { color: var(--ink-3); opacity: 1; }
 .timer-hero__desc:hover { border-bottom-color: var(--ink-3); }
-.timer-hero__desc:focus { outline: 0; border-bottom-color: var(--green); box-shadow: 0 1px 0 var(--green); }
+.timer-hero__desc:focus { outline: 0; border-bottom-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
 .timer-hero__task { width: auto; max-width: 100%; margin-top: 12px; text-overflow: ellipsis; }
 .timer-hero > .error { margin: 6px 0 0; }
-/* 96px on a wide window, scaling down so HH:MM:SS fits a phone (≈ 3.4em wide). */
-.timer-display { font-size: clamp(52px, calc(4vw + 40px), 96px); margin-top: 20px; white-space: nowrap; }
+/* 150px on a wide window, scaling down so HH:MM:SS fits a phone (≈ 3.4em wide). */
+.timer-display { font-size: clamp(56px, calc(8vw + 30px), 150px); font-weight: 400; margin-top: 24px; white-space: nowrap; }
 .timer-display .ms { font-size: .58em; }
 .timer-meta { flex-wrap: wrap; gap: 4px 0; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); }
 .timer-meta .ascii-dot { margin: 0 8px; }
 .timer-hero__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .timer-hero__actions .btn.primary { min-width: 120px; justify-content: center; }
-.timer-hero.is-idle { background: transparent; border-color: var(--border-strong); color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.6; }
-.timer-hero.is-idle .kbd { margin: 0 2px; }
+
+/* Nothing running: pick a project and the clock starts. */
+.timer-start__title { margin: 0 0 16px; font-size: 28px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; }
+.timer-start__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.timer-start__item {
+  display: inline-flex; align-items: center; gap: 10px;
+  max-width: 100%; min-height: 46px;
+  padding: 8px 18px 8px 12px;
+  border: 1px solid var(--ink); border-radius: var(--radius-pill);
+  font-size: 17px;
+  transition: background .12s;
+}
+.timer-start__item:hover { background: var(--accent); }
+.timer-start__item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.timer-start__item .proj-glyph { width: 24px; height: 24px; font-size: 12px; }
+.timer-start__go { font-size: 14px; }
+.timer-start__item.is-other { padding-left: 18px; border-style: dashed; }
+@media (hover: none) { .timer-start__item .kbd { display: none; } }
 
 /* ─────────────────────── Entry rows (Components/EntryRow.vue) ───────────────────────
    Also rendered on Projects/Show (main column) and Clients/Show (340px aside):
@@ -208,16 +228,20 @@
 }
 
 /* ─────────────────────── Guest pages (Layouts/GuestLayout.vue, Pages/Auth/*) ─────────────────────── */
+/* Like the front page of diluno.com: the mark across the top, black on the frame grey. */
 .guest-shell {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px var(--gutter);
-  background: var(--paper-3);
+  padding: calc(14vw + 40px) var(--gutter) 40px;
+  background: var(--shell);
   color: var(--ink);
+  --ink-2: var(--ink);
+  --border-strong: var(--ink);
 }
 .auth-card {
   display: flex;
@@ -225,21 +249,14 @@
   gap: 16px;
   width: 100%;
   max-width: 380px;
-  padding: 28px 32px 32px;
-  background: var(--sheet);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
 }
 .auth-brand {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule);
-  display: flex; flex-direction: column; gap: 14px;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
-.auth-mark { width: 100%; color: var(--ink); }
+.auth-mark { position: absolute; top: 24px; left: 24px; width: calc(100% - 48px); height: auto; }
 .auth-status { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
 .auth-note { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); }
 .auth-submit { justify-content: center; width: 100%; }

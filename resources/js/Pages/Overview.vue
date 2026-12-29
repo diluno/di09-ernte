@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import GenerativeMark from '@/Components/GenerativeMark.vue';
 import { fmtMoney } from '@/formatters/money.js';
-import { fmtDate, fmtWeekday } from '@/formatters/date.js';
+import { fmtDate, fmtWeekday, toIsoDate } from '@/formatters/date.js';
 import { fmtHours } from '@/formatters/duration.js';
 import { rowClick } from '@/composables/useRowLink.js';
 
@@ -23,6 +24,14 @@ const props = defineProps({
 
 const now = new Date();
 const todayLabel = `${fmtWeekday(now)}, ${fmtDate(now)}`;
+
+// The studio's mark, a new one every day. It spells "diluno", so only for that business.
+const today = toIsoDate(now);
+const page = usePage();
+const showMark = computed(() => (page.props.business?.name || '').toLowerCase().includes('diluno'));
+
+// The side column is for loose ends; without any, the lists take the full width.
+const hasAside = computed(() => props.receipts.length > 0 || props.drafts.invoices > 0 || props.drafts.estimates > 0);
 
 const tile = (amount) => fmtMoney(amount, { whole: true });
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -62,11 +71,9 @@ const documents = computed(() => [
 <template>
   <Head title="Overview" />
 
-  <div class="page-head">
-    <div>
-      <div class="crumb"><span>{{ todayLabel }}</span></div>
-      <h1 class="page-title">Overview</h1>
-    </div>
+  <div class="page-head overview-head">
+    <h1 class="page-title"><span class="sr-only">Overview, </span>{{ todayLabel }}</h1>
+    <GenerativeMark v-if="showMark" :seed="today" :width="760" :step="6" class="overview-mark" />
   </div>
 
   <div class="stats">
@@ -92,7 +99,7 @@ const documents = computed(() => [
     </div>
   </div>
 
-  <div class="detail-grid">
+  <div class="detail-grid" :class="{ 'is-single': !hasAside }">
     <div class="detail-main">
       <section v-for="s in documents" :key="s.id" class="detail-section">
         <h2 class="section-title">{{ s.title }} <span v-if="s.total" class="count">{{ s.total }}</span></h2>
@@ -159,22 +166,20 @@ const documents = computed(() => [
       </section>
     </div>
 
-    <aside class="detail-side side-sections">
-      <section>
+    <aside v-if="hasAside" class="detail-side side-sections">
+      <section v-if="receipts.length">
         <h2 class="section-title">Receipts to check <span v-if="receipts_count" class="count">{{ receipts_count }}</span></h2>
         <div v-for="r in receipts" :key="r.id" class="side-row">
           <Link :href="`/receipts/${r.id}`" class="link-ink side-row__block cell-trunc" :title="r.label">{{ r.label }}</Link>
           <span class="sub">{{ r.reason }}</span>
         </div>
-        <div v-if="!receipts.length" class="side-row is-muted">Nothing to check.</div>
         <Link v-if="receipts_count > receipts.length" href="/receipts?filter=attention&quarter=all" class="overview-all link-ink">All {{ receipts_count }}</Link>
       </section>
 
-      <section>
+      <section v-if="drafts.invoices || drafts.estimates">
         <h2 class="section-title">Drafts</h2>
         <div v-if="drafts.invoices" class="side-row split"><Link href="/invoices?filter=draft" class="link-ink">Invoices</Link><span>{{ drafts.invoices }}</span></div>
         <div v-if="drafts.estimates" class="side-row split"><Link href="/estimates?filter=draft" class="link-ink">Estimates</Link><span>{{ drafts.estimates }}</span></div>
-        <div v-if="!drafts.invoices && !drafts.estimates" class="side-row is-muted">No drafts.</div>
       </section>
     </aside>
   </div>

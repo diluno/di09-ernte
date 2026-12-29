@@ -40,7 +40,6 @@ const TABS = computed(() => [
   { id: 'archived', label: 'Archived', count: props.counts.archived },
 ]);
 
-function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
 const monthName = new Date().toLocaleString('en-GB', { month: 'long' });
 
 const url = (p) => `/projects/${p.code}`;
@@ -60,8 +59,7 @@ function flag(p) {
 
   <div class="page-head">
     <div>
-      <div class="crumb">Projects · {{ counts.active }} active · {{ plural(counts.all, 'project', 'projects') }}</div>
-      <h1 class="page-title">Projects</h1>
+      <h1 class="page-title">Projects <span class="meta">{{ counts.active }} active</span></h1>
     </div>
     <div class="page-actions">
       <Link href="/projects/create" class="btn primary">+ New project</Link>

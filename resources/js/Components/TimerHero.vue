@@ -103,7 +103,6 @@ watch(() => running.value?.id, (id) => {
     </div>
   </section>
 
-  <div v-else class="timer-hero is-idle">
-    No timer running. Start one from Quick start, or press <span class="kbd">space</span> to pick a project.
-  </div>
+  <!-- Nothing running: the page offers its projects to start. -->
+  <slot v-else />
 </template>

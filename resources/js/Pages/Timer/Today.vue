@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import RingChain from '@/Components/RingChain.vue';
 import Icon from '@/Components/Icon.vue';
 import TimerHero from '@/Components/TimerHero.vue';
 import EntryRow from '@/Components/EntryRow.vue';
@@ -91,6 +92,11 @@ function deleteEntry(entry) {
   }
 }
 
+// Any project, through the palette (Layouts/AppLayout.vue).
+function pickProject() {
+  window.dispatchEvent(new CustomEvent('ernte:open-project-palette'));
+}
+
 function closeManual() {
   showManual.value = false;
   editing.value = null;
@@ -103,7 +109,7 @@ function closeManual() {
   <div class="page-head">
     <div>
       <div class="crumb timer-crumb">
-        <span>Timer</span><span>·</span><span>{{ viewedDateLabel }}</span><span>·</span><span>{{ fmtHM(totals.total_seconds) }} logged</span>
+        <span>{{ viewedDateLabel }}</span><span>·</span><span>{{ fmtHM(totals.total_seconds) }} logged</span>
       </div>
       <h1 class="page-title">{{ headingLabel }}</h1>
     </div>
@@ -134,10 +140,25 @@ function closeManual() {
         />
       </div>
 
-      <TimerHero v-if="is_today" :tasks="tasks" :quiet="showManual" />
+      <TimerHero v-if="is_today" :tasks="tasks" :quiet="showManual">
+        <section class="timer-start" aria-labelledby="timer-start-title">
+          <h2 id="timer-start-title" class="timer-start__title">What are you working on?</h2>
+          <div class="timer-start__list">
+            <button v-for="p in quick_start" :key="p.id" type="button" class="timer-start__item" :aria-label="`Start timer on ${p.name}`" @click="startTimer(p.id)">
+              <span class="proj-glyph" :class="glyphClass(p.client_id ?? p.id)" aria-hidden="true">{{ p.code[0] }}</span>
+              <span class="cell-trunc">{{ p.name }}</span>
+              <Icon name="play" class="timer-start__go" />
+            </button>
+            <button type="button" class="timer-start__item is-other" @click="pickProject">
+              <span class="cell-trunc">Another project…</span>
+              <span class="kbd">space</span>
+            </button>
+          </div>
+        </section>
+      </TimerHero>
 
       <section>
-        <h2 class="section-title">{{ is_today ? "Today's entries" : 'Entries' }} · {{ entries.length }}</h2>
+        <h2 class="section-title">{{ is_today ? "Today's entries" : 'Entries' }} <span class="count">{{ entries.length }}</span></h2>
         <EntryRow v-for="(e, i) in rows" :key="e.id" :entry="e" :color-index="i" @edit="startEdit" @delete="deleteEntry" />
         <div v-if="entries.length === 0" class="side-row is-muted">{{ is_today ? 'No entries today yet.' : 'No entries this day.' }}</div>
       </section>
@@ -158,14 +179,12 @@ function closeManual() {
             <span class="cell-trunc" :title="p.name">{{ p.name }}</span>
             <span class="mono">{{ fmtHM(p.seconds) }}</span>
           </div>
-          <div class="budget-bar timer-share" aria-hidden="true">
-            <div class="budget-fill" :class="glyphClass(p.client_id ?? p.project_id)" :style="{ width: `${totalShare(p.seconds)}%` }" />
-          </div>
+          <RingChain class="timer-share" :class="glyphClass(p.client_id ?? p.project_id)" :value="totalShare(p.seconds)" :size="11" :step="6" />
         </div>
       </section>
 
-      <section v-if="quick_start.length">
-        <h2 class="section-title">Quick start</h2>
+      <section v-if="quick_start.length && (running || !is_today)">
+        <h2 class="section-title">{{ running ? 'Switch to' : 'Quick start' }}</h2>
         <button
           v-for="p in quick_start" :key="p.id"
           type="button"

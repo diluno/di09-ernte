@@ -25,7 +25,6 @@ const converted = computed(() => props.estimate.converted_invoice);
 
 // Expired is virtual (sent + past valid_until) and wins over the stored status.
 const statusLabel = computed(() => props.estimate.expired ? 'expired' : props.estimate.status);
-const STATUS_MARK = { draft: '○', sent: '◐', expired: '●', accepted: '●', declined: '●' };
 const title = computed(() => props.estimate.title || `Estimate #${props.estimate.number}`);
 
 // ── Actions ──
@@ -125,8 +124,8 @@ function eventDetail(e) {
       </div>
       <h1 class="page-title">
         <span>{{ title }}</span>
-        <span class="meta" :class="{ 'is-red': estimate.expired }">
-          {{ STATUS_MARK[statusLabel] }} {{ statusLabel }}<template v-if="estimate.expired && estimate.days_expired > 0"> · {{ plural(estimate.days_expired, 'day', 'days') }}</template><template v-if="converted"> · invoiced</template>
+        <span class="meta badge dot" :class="[statusLabel, { 'is-red': estimate.expired }]">
+          {{ statusLabel }}<template v-if="estimate.expired && estimate.days_expired > 0"> · {{ plural(estimate.days_expired, 'day', 'days') }}</template><template v-if="converted"> · invoiced</template>
         </span>
       </h1>
     </div>

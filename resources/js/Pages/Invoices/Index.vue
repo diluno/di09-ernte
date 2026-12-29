@@ -81,8 +81,7 @@ const rowStatus = (inv) => inv.overdue ? 'overdue' : inv.status;
 
   <div class="page-head">
     <div>
-      <div class="crumb">Invoices · {{ plural(counts.all, 'invoice', 'invoices') }}</div>
-      <h1 class="page-title">Invoices</h1>
+      <h1 class="page-title">Invoices <span class="meta">{{ counts.all }}</span></h1>
     </div>
     <div class="page-actions">
       <select class="btn" title="Download all paid invoices of a quarter as ZIP" aria-label="Download paid invoices of a quarter" @change="exportQuarter">

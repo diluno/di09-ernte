@@ -118,8 +118,7 @@ onBeforeUnmount(() => { clearInterval(timer); clearFollowUps(); });
 
   <div class="page-head">
     <div>
-      <div class="crumb">Receipts · {{ quarter ? quarter.label : 'all quarters' }} · {{ counts.all }} in view</div>
-      <h1 class="page-title">Receipts</h1>
+      <h1 class="page-title">Receipts <span class="meta">{{ quarter ? quarter.label : 'all quarters' }}</span></h1>
     </div>
     <div class="page-actions">
       <button v-if="dropbox_connected" class="btn" :title="`Pick up new scans from ${inbox_folder} in Dropbox`" :disabled="checking" @click="checkInbox">Check Dropbox inbox</button>

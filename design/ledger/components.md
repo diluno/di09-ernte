@@ -2,14 +2,18 @@
 
 Shared classes in `resources/css/base.css` (tokens in `tokens.css`). Reference pages: `Pages/Invoices/Index.vue`, `Pages/Invoices/Show.vue`.
 
-The look was reworked on 2026-11-16: white sheet, Beausite only, sentence case, colour for the state of money. The class names and page structure below are unchanged; `README.md` and the `.dc.html` mocks in this folder describe the earlier cream/hairline look and are no longer the reference for values.
+The look was reworked on 2026-12-29, loosely after diluno.com: a white sheet with black type and black rules in a warm grey frame, overlapping rings, large titles. Most class names and the page structure are unchanged; `README.md` and the `.dc.html` mocks in this folder describe an earlier cream/hairline look and are no longer the reference for values.
+
+- The frame (topbar, sidebar) is `--shell`, a warm grey, and never changes. `--accent`, a soft aqua, is the running timer and hover on black buttons, nothing else.
+- Rings: `RingChain.vue`, with `value`, is every progress bar (budget, task, share of a day). `RingStack.vue` is a pile of flat rings: the invoice chart (one ring = a round CHF amount) and the week in the sidebar (one ring = one hour).
+- `GenerativeMark.vue` is on the overview, on client and project pages in the client's tone, and across the sign-in pages.
+- The menu is grouped (day, work, money) and has no icons. List pages show their count beside the title instead of a crumb.
 
 Rules that hold everywhere:
 
-- Controls (buttons, inputs, menus, cards) are rounded (`--radius`, `--radius-lg`); structure (tables, panes, rules) is square. Lines are light: `--border`, `--border-strong` for control outlines and table heads.
-- Colour is the state of money: green (`--green`) is paid, done or running, amber (`--amber`, `--amber-fill`) is sent or waiting, red (`--red`, `.is-red`) is overdue, expired, needs attention or destructive. Never red for "outstanding" or "open" money, and never for a zero.
-- Quantities are drawn as pixel blocks, matching the pixel icons: the invoice chart (`InvoiceBarChart.vue`, one block = a round CHF amount), the week bars (one block = 30 min) and budget/task bars (masked into 6px blocks).
-- Client tones: `glyphClass(clientId)` gives one of six `.tone-N` colours, shared by all of a client's projects (glyph squares, `.tone-dot` in the sidebar, the timer's by-project bars). They avoid green, amber and red.
+- Buttons, tabs and menu entries are pills (`--radius-pill`); fields, menus and cards are rounded (`--radius`, `--radius-lg`); structure (tables, panes, rules) is square. Structural lines (page head, strips, section titles, table heads) are black (`--rule`), row lines are light (`--border`).
+- Colour is the state of money: green (`--green`) is paid or done, amber (`--amber`, `--amber-fill`) is sent or waiting, red (`--red`, `.is-red`) is overdue, expired, needs attention or destructive. Never red for "outstanding" or "open" money, and never for a zero.
+- Client tones: `glyphClass(clientId)` gives one of six `.tone-N` colours, shared by all of a client's projects (glyph circles, `.tone-dot` in the sidebar, the timer's by-project bars). They avoid green, amber and red.
 - One typeface. Numbers use Beausite's tabular figures (`font-variant-numeric: tabular-nums`); `--font-mono` is only for `.kbd` and `code`. No uppercase labels, no letter-spacing.
 - One `.btn.primary` per screen (page head *or* form footer, not both).
 - Horizontal padding is `var(--gutter)` (40px, 20px below 900px). Do not hard-code 40px or put `padding: 20px 28px` on wrappers.
@@ -17,13 +21,13 @@ Rules that hold everywhere:
 
 ## Page head
 
-Crumb, 30px title (24px on narrow windows), actions on the right. The actions wrap under the title when there is no room.
+List pages: 44px title with its count in `.meta`, no crumb. Detail and form pages: crumb and a 34px title. Actions on the right. The actions wrap under the title when there is no room.
 
 ```html
 <div class="page-head">
   <div>
     <div class="crumb"><Link href="/estimates">Estimates</Link><span>/</span><span>{{ e.number }}</span></div>
-    <h1 class="page-title"><span>{{ title }}</span><span class="meta">◐ sent</span></h1>
+    <h1 class="page-title"><span>{{ title }}</span><span class="meta badge dot sent">sent</span></h1>
   </div>
   <div class="page-actions">
     <a :href="pdf_url" class="btn"><Icon name="download" />PDF</a>
@@ -50,7 +54,7 @@ The strip goes directly under the page head (or the filter/quarter bar), never i
 </div>
 ```
 
-`.val` is 26px semibold with tabular figures. Put the currency in `.unit` and keep it out of the number. Only add `.is-red` conditionally, and only for overdue/expired counts above zero.
+`.val` is 32px regular with tabular figures. Put the currency in `.unit` and keep it out of the number. Only add `.is-red` conditionally, and only for overdue/expired counts above zero.
 
 ## Filter row
 
@@ -109,14 +113,14 @@ Props: `items` (falsy entries are skipped), `size` (`'md'` for 36px in `.page-ac
 
 | Class | Use |
 |---|---|
-| `.btn` | Secondary action: grey outline, 13px semibold |
-| `.btn.primary` | The one main action: solid green |
+| `.btn` | Secondary action: black outline, 13px semibold |
+| `.btn.primary` | The one main action: solid black, aqua on hover |
 | `.btn.ghost` | Tertiary action, e.g. Cancel or "+ Add task": no border until hover |
 | `.btn.danger` | Destructive action outside a menu (rare; prefer a menu item with `danger: true`) |
 | `.btn.sm` | Compact size for any variant: table rows, ledger heads, inline toolbars |
 | `.btn.icon` / `.btn.icon.sm` | Square icon-only button, 36px or 28px; needs an `aria-label` |
 
-A disabled button of any variant is drawn as a grey outline with no fill, so a solid green button is always enabled. Add a `title` that explains why the button is disabled. Do not use `.btn.xs` or inline `style="color: var(--red)"`.
+A disabled button of any variant is drawn as a grey outline with no fill, so a solid black button is always enabled. Add a `title` that explains why the button is disabled. Do not use `.btn.xs` or inline `style="color: var(--red)"`.
 
 ```html
 <button class="btn primary" :disabled="form.processing">Save</button>

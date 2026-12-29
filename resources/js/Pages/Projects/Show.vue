@@ -119,9 +119,9 @@ const feesFoot = computed(() => {
 const invoiceStatus = (inv) => inv.overdue ? 'overdue' : inv.status;
 
 const statusMeta = computed(() => {
-  if (isArchived.value) return '● archived';
-  if (isOver.value) return '● over budget';
-  return props.project.retainer ? '● retainer' : '● active';
+  if (isArchived.value) return 'archived';
+  if (isOver.value) return 'over budget';
+  return props.project.retainer ? 'retainer' : 'active';
 });
 </script>
 

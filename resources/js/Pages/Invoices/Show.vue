@@ -24,7 +24,6 @@ const isDraft = computed(() => props.invoice.status === 'draft');
 const isSent = computed(() => props.invoice.status === 'sent');
 const isClosed = computed(() => props.invoice.status === 'paid' || props.invoice.status === 'void');
 const statusLabel = computed(() => props.invoice.overdue ? 'overdue' : props.invoice.status);
-const STATUS_MARK = { draft: '○', sent: '◐', overdue: '●', paid: '●', void: '●' };
 const title = computed(() => props.invoice.title || `Invoice #${props.invoice.number}`);
 
 // ── Actions ──
@@ -162,8 +161,8 @@ function eventDetail(e) {
       </div>
       <h1 class="page-title">
         <span>{{ title }}</span>
-        <span class="meta" :class="{ 'is-red': invoice.overdue }">
-          {{ STATUS_MARK[statusLabel] }} {{ statusLabel }}<template v-if="invoice.overdue"> · {{ plural(invoice.days_late, 'day', 'days') }}</template><template v-if="invoice.reminders_paused"> · reminders paused</template>
+        <span class="meta badge dot" :class="[statusLabel, { 'is-red': invoice.overdue }]">
+          {{ statusLabel }}<template v-if="invoice.overdue"> · {{ plural(invoice.days_late, 'day', 'days') }}</template><template v-if="invoice.reminders_paused"> · reminders paused</template>
         </span>
       </h1>
     </div>

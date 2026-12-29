@@ -198,8 +198,7 @@ function saveNote(line) {
 
   <div class="page-head">
     <div>
-      <div class="crumb">Bank · {{ quarter.label }}</div>
-      <h1 class="page-title">Bank</h1>
+      <h1 class="page-title">Bank <span class="meta">{{ quarter.label }}</span></h1>
     </div>
     <div class="page-actions">
       <button class="btn" :disabled="busy" @click="runMatching">Run matching</button>

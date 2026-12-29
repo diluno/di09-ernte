@@ -55,10 +55,12 @@ watch(() => page.url, () => closeNav());
 let mq = null;
 function onMediaChange(e) { if (!e.matches) closeNav(); }
 onMounted(() => {
+  window.addEventListener('ernte:open-project-palette', openProjectPalette);
   mq = window.matchMedia(NARROW);
   mq.addEventListener('change', onMediaChange);
 });
 onBeforeUnmount(() => {
+  window.removeEventListener('ernte:open-project-palette', openProjectPalette);
   mq?.removeEventListener('change', onMediaChange);
   document.removeEventListener('keydown', onNavKeydown);
 });

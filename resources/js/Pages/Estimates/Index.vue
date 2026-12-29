@@ -54,8 +54,7 @@ const ROW_CLASS = { expired: 'is-overdue', draft: 'is-draft', sent: 'is-sent', a
 
   <div class="page-head">
     <div>
-      <div class="crumb">Estimates · {{ plural(counts.all, 'estimate', 'estimates') }}</div>
-      <h1 class="page-title">Estimates</h1>
+      <h1 class="page-title">Estimates <span class="meta">{{ counts.all }}</span></h1>
     </div>
     <div class="page-actions">
       <Link href="/estimates/new" class="btn primary">+ New estimate</Link>

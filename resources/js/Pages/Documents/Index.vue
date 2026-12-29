@@ -19,7 +19,6 @@ function setClient() {
 }
 
 const newHref = computed(() => (props.filters.client ? `/documents/new?client=${props.filters.client}` : '/documents/new'));
-function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
 </script>
 
 <template>
@@ -27,8 +26,7 @@ function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
 
   <div class="page-head">
     <div>
-      <div class="crumb">Documents · {{ plural(documents.length, 'document', 'documents') }}</div>
-      <h1 class="page-title">Documents</h1>
+      <h1 class="page-title">Documents <span class="meta">{{ documents.length }}</span></h1>
     </div>
     <div class="page-actions">
       <Link :href="newHref" class="btn primary">+ New document</Link>

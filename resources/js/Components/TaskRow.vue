@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import ActionMenu from '@/Components/ActionMenu.vue';
+import RingChain from '@/Components/RingChain.vue';
 import Icon from '@/Components/Icon.vue';
 import { usePendingAction } from '@/composables/usePendingAction.js';
 import { fmtHours } from '@/formatters/duration.js';
@@ -79,8 +80,8 @@ const menuItems = computed(() => [
       {{ fmtHours(task.spent_hours) }}<template v-if="hasBudget"><span class="dim"> / {{ fmtHours(task.budget_hours) }}</span></template>
     </div>
     <div class="task-num task-pct" :class="band">{{ hasBudget ? `${pct}%` : '—' }}</div>
-    <div class="task-bar" :class="{ 'is-empty': !hasBudget }" aria-hidden="true">
-      <div v-if="hasBudget" class="task-bar-fill" :class="band" :style="{ width: `${Math.min(100, pct)}%` }" />
+    <div class="task-bar" :class="band" aria-hidden="true">
+      <RingChain v-if="hasBudget" :value="pct" :size="9" :step="5" />
     </div>
     <ActionMenu size="sm" :items="menuItems" :disabled="pending" :label="`Actions for ${task.name}`" />
   </div>
